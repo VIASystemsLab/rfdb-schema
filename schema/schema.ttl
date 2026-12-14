@@ -44,11 +44,13 @@
 @prefix wd:      <http://www.wikidata.org/entity/> .
 
 # The schema's own release and prefix map, kept as data so they survive
-# parsing. Every @prefix above has a matching sh:declare below, and
-# owl:versionInfo matches the vX.Y.Z tag of the release.
+# parsing. Every @prefix above has a matching sh:declare below,
+# owl:versionInfo matches the vX.Y.Z tag of the release, and owl:versionIRI
+# is the ontology IRI followed by that version.
 rfdbs:
   a owl:Ontology ;
   owl:versionInfo "2.2.2" ;
+  owl:versionIRI <https://rosfeatr.eu/rdf/schema/2.2.2> ;
   sh:declare
     [ sh:prefix "cidoc" ; sh:namespace "http://www.cidoc-crm.org/cidoc-crm/"^^xsd:anyURI ] ,
     [ sh:prefix "core" ; sh:namespace "https://w3id.org/polifonia/ontology/core/"^^xsd:anyURI ] ,

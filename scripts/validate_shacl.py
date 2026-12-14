@@ -4,7 +4,8 @@
 Three checks:
 1. schema/schema.ttl is well-formed SHACL (meta-SHACL validation).
 2. schema/schema.ttl declares its own metadata: exactly one owl:versionInfo
-   on an owl:Ontology node, and one sh:declare per @prefix line with the
+   on an owl:Ontology node, exactly one owl:versionIRI on it, equal to the
+   ontology IRI followed by that version, and one sh:declare per @prefix line with the
    same namespace. @prefix lines are lost on parsing, so they are read from
    the file's text. SPARQL-style PREFIX lines are valid Turtle and count
    too, but the schema uses @prefix, so each one prints a warning.
@@ -21,7 +22,7 @@ import sys
 from pathlib import Path
 
 from pyshacl import validate
-from rdflib import Graph
+from rdflib import OWL, Graph
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "schema" / "schema.ttl"
@@ -60,11 +61,18 @@ def check_schema_metadata() -> bool:
 
     versions = list(graph.query(
         "PREFIX owl: <http://www.w3.org/2002/07/owl#> "
-        "SELECT ?v WHERE { ?o a owl:Ontology ; owl:versionInfo ?v }"
+        "SELECT ?o ?v WHERE { ?o a owl:Ontology ; owl:versionInfo ?v }"
     ))
     if len(versions) != 1:
         print(f"Expected exactly one owl:versionInfo on an owl:Ontology node, found {len(versions)}")
         ok = False
+    else:
+        ontology, version = versions[0]
+        version_iris = [str(i) for i in graph.objects(ontology, OWL.versionIRI)]
+        expected_iri = f"{ontology}{version}"
+        if version_iris != [expected_iri]:
+            print(f"Expected exactly one owl:versionIRI <{expected_iri}> on <{ontology}>, found {version_iris}")
+            ok = False
 
     declared = [
         (str(p), str(ns))
@@ -97,7 +105,7 @@ def check_schema_metadata() -> bool:
 
     if ok:
         print(
-            f"OK: version {versions[0][0]}, {len(declared)} prefixes declared, "
+            f"OK: version {versions[0][1]}, {len(declared)} prefixes declared, "
             f"covering {len(data_files)} data files"
         )
     return ok

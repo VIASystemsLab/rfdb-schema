@@ -71,10 +71,11 @@ Releases are tagged `vX.Y.Z` following SemVer:
 `schema/schema.ttl` carries its own version and prefix map as data, on the `owl:Ontology` node `rfdbs:` right after the `@prefix` block, so a tool that loads the graph can read both without the Turtle directives. Three conventions keep them accurate:
 
 - Every release bumps `owl:versionInfo` to the release's version, and the release is tagged with the same value (`"1.2.3"` is tagged `v1.2.3`).
+  `owl:versionIRI` moves with it: the ontology IRI followed by the version, `<https://rosfeatr.eu/rdf/schema/1.2.3>`.
 - Every new `@prefix` line gets a matching `sh:declare` with the same namespace, and a removed one loses it.
 - The map covers the data files too: a prefix used by a Turtle file under `data/` gets an `@prefix` line and a `sh:declare` in the schema, with the same namespace.
 
-`scripts/validate_shacl.py` fails if the `sh:declare` set differs from the schema's `@prefix` lines, if a prefix of a Turtle file under `data/` is missing from `sh:declare` or declared with another namespace, or if there is not exactly one `owl:versionInfo`.
+`scripts/validate_shacl.py` fails if the `sh:declare` set differs from the schema's `@prefix` lines, if a prefix of a Turtle file under `data/` is missing from `sh:declare` or declared with another namespace, if there is not exactly one `owl:versionInfo`, or if `owl:versionIRI` is not exactly the ontology IRI followed by that version.
 
 Every change is released: each version has its own section in `CHANGELOG.md`, and there is no unreleased section. Pushing a `vX.Y.Z` tag runs `.github/workflows/release.yml`, which validates the tree and publishes a GitHub Release with that version's changelog section as its notes. A published tag is never moved; a fix ships as the next version.
 
