@@ -289,6 +289,14 @@ rfdbs:ExpressionShape
     sh:description "Source expression this one derives from, e.g. a translated libretto's R76 is derivative of the original-language libretto (LRMoo R76 is derivative of / has derivative)." ;
   ] ;
   sh:property [
+    sh:path dcterms:language ;
+    sh:name "Language"@en, "Lingua"@it ;
+    sh:nodeKind sh:IRI ;
+    sh:class dcterms:LinguisticSystem ;
+    sh:node rfdbs:LanguageShape ;
+    sh:description "Language(s) of the expression's text, e.g., from glottolog.org as 'http://glottolog.org/resource/languoid/id/ital1282'. A translation is an Expression in another language, derived from the original with R76." ;
+  ] ;
+  sh:property [
     sh:path skos:altLabel ;
     sh:name "Alternative titles"@en, "Titoli alternativi"@it ;
     sh:datatype rdf:langString ;

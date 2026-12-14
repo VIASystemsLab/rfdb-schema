@@ -52,6 +52,7 @@ rfdb:Libretto_11a a source:Source, lrmoo:F5_Item ;
 rfdb:Libretto_11d_expression a lrmoo:F2_Expression ;
     rdfs:label "La *forza dell'amore e dell'odio"@it ;
     cidoc:P148i_is_component_of rfdb:T11 ;
+    dcterms:language <http://glottolog.org/resource/languoid/id/ital1282> ;
     core:hasAgentRole rfdb:AR_3 .
 
 rfdb:Libretto_11d_manifestation a lrmoo:F3_Manifestation ;

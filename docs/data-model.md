@@ -62,6 +62,23 @@ and the create/edit flow predictable, regardless of which application is doing t
 
 ---
 
+## Derivation
+
+A record derived from another one points to it, stored on the derived record, the same child-to-parent direction as the WEMI links.
+
+### A translation
+
+A translated libretto is a new **Expression of the same Work**, not a new Work.
+Create it with `cidoc:P148i_is_component_of` to that Work and `lrmoo:R76_is_derivative_of` to the Expression it was translated from.
+Give each Expression its `dcterms:language`, so the language difference shows on the Expressions themselves and not only on their held copies.
+`R76_is_derivative_of` covers any derivation between Expressions of one Work, such as a revision or an abridgement; the language difference is what marks a translation.
+
+In the example data, `rfdb:Libretto_11` is derivative of `rfdb:Libretto_11d_expression`, the Italian libretto printed in Milan in 1734, and both are components of the Work `rfdb:T11`.
+
+A free adaptation that changes the content, with new numbers or a new plot, is not a translation: it is a new Work.
+
+---
+
 ## Standalone entities vs. helper/bridge nodes
 
 Shapes fall into two roles, and the distinction is **derived from the schema, never
