@@ -30,9 +30,9 @@ column is the durable contract, not an exhaustive property list.
 | `core:` | [Polifonia Core](https://github.com/polifonia-project/core-ontology) | People, roles, places, organizations, source/document types, and the Agent-Role bridge that binds an agent to a role. |
 | `mm:` | [Polifonia Music Meta](https://github.com/polifonia-project/music-meta-ontology) | The music-domain typing of a Musical Work (`mm:MusicEntity`). |
 | `source:` | [Polifonia Source](https://github.com/polifonia-project/source-ontology) | The Source/Item as a physical or documentary copy held by an institution. |
-| `dcterms:` | [Dublin Core Terms](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/) | Dates, language references, identifiers (shelfmarks), the Language controlled-vocabulary class, and the digital-copy contributor/donor link. |
+| `dcterms:` | [Dublin Core Terms](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/) | Dates, language references, identifiers (shelfmarks), the Language controlled-vocabulary class, and the digital-copy donor link (`dcterms:contributor`). |
 | `prism:` | [PRISM](https://www.w3.org/submissions/prism/) | Publication dates for Manifestations and Sources. |
-| `foaf:` | [FOAF](http://xmlns.com/foaf/spec/) | Donor/provenance agents (Contributor), kept deliberately distinct from `core:` creative agents — see [Intentional modeling decisions](#intentional-modeling-decisions). |
+| `foaf:` | [FOAF](http://xmlns.com/foaf/spec/) | Donor/provenance agents (Donor), kept deliberately distinct from `core:` creative agents — see [Intentional modeling decisions](#intentional-modeling-decisions). |
 | `schema:` | [Schema.org](https://schema.org/) | Digital-copy (PDF scan) metadata: filename, MIME type, download URL, byte size, checksum, page count. |
 | `glottolog:` | [Glottolog](https://glottolog.org/) | Stable language-identifier IRIs seeded as the Language controlled vocabulary. |
 | `skos:` | [SKOS](https://www.w3.org/TR/skos-reference/) | Alternate and preferred labels. |
@@ -112,7 +112,7 @@ away:
    (`core:hasAgentRole`). CIDOC-CRM offers no simple donor shortcut short of a full
    acquisition event, so `dcterms:contributor` is the chosen reuse point.
 
-3. **Contributors are `foaf:*`, not `core:*`.** `rfdbs:ContributorShape` constrains a
-   contributor to `foaf:Person` or `foaf:Organization`. This is a schema-level guardrail
+3. **Donors are `foaf:*`, not `core:*`.** `rfdbs:DonorShape` constrains a
+   donor to `foaf:Person` or `foaf:Organization`. This is a schema-level guardrail
    keeping donor/provenance identities structurally separate from composers, librettists,
    and holding institutions.

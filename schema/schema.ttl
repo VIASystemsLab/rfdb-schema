@@ -520,7 +520,7 @@ rfdbs:SourceShape
     sh:name "Digital copy donor"@en, "Donatore della copia digitale"@it ;
     sh:maxCount 1 ;
     sh:nodeKind sh:IRI ;
-    sh:node rfdbs:ContributorShape ;
+    sh:node rfdbs:DonorShape ;
     sh:description "Donor/provider of the digital copy of this source, when distinct from its physical owner (P51_has_former_or_current_owner)." ;
   ] ;
 
@@ -799,9 +799,8 @@ rfdbs:LanguageShape
 
 # ================================
 # Shape for Donor of Source
-# here called Contributor
 # Deliberately uses foaf:Person / foaf:Organization, NOT core:Person /
-# core:Organization. This keeps Contributor identities structurally
+# core:Organization. This keeps Donor identities structurally
 # separate from composers, librettists, and holding institutions:
 # donor/provenance attribution is intentionally modeled with
 # dcterms:contributor, not with the open core:Role vocabulary used by
@@ -811,11 +810,11 @@ rfdbs:LanguageShape
 # entities elsewhere in this file are. Reusing a core:Person node here
 # would require deliberately adding that type, not an accidental slip.
 # ================================
-rfdbs:ContributorShape
+rfdbs:DonorShape
 a sh:NodeShape ;
-rdfs:label "Contributor"@en, "Collaboratore"@it ;
+rdfs:label "Donor"@en, "Donatore"@it ;
 sh:targetClass foaf:Agent ;
-sh:description "A person or institution credited as a contributor to a source, e.g. the donor of a digital copy — kept structurally separate from core:Person/core:Organization." ;
+sh:description "A person or institution that donated or provided the digital copy of a source, linked from the source with dcterms:contributor. Kept structurally separate from core:Person and core:Organization." ;
 sh:or (
   [ sh:class foaf:Person ]
   [ sh:class foaf:Organization ]
@@ -829,7 +828,7 @@ sh:property [
       [ sh:datatype rdf:langString ]
       [ sh:datatype xsd:string ]
     ) ;
-    sh:description "Contributor's short name (person or organization)" ;
+    sh:description "Donor's short name (person or organization)" ;
   ] ;
 sh:property [
   sh:path foaf:name ;
@@ -837,7 +836,7 @@ sh:property [
   sh:minCount 1 ;
   sh:maxCount 1 ;
   sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
-  sh:description "Contributor's full name (person first last name or organization official expanded name)" ;
+  sh:description "Donor's full name (person first last name or organization official expanded name)" ;
 ] .
 
 

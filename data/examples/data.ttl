@@ -46,7 +46,7 @@ rfdb:Libretto_11a a source:Source, lrmoo:F5_Item ;
     cidoc:P51_has_former_or_current_owner rfdb:HO_1 ;
     core:hasPlace rfdb:Place_P1 ;
     core:hasType rfdb:Libretto ;
-    dcterms:contributor rfdb:Contributor_1 ;
+    dcterms:contributor rfdb:Donor_1 ;
     cidoc:P138i_has_representation rfdb:DigitalCopy_11a .
 
 rfdb:Libretto_11d_expression a lrmoo:F2_Expression ;
@@ -69,7 +69,7 @@ rfdb:Libretto_11d_item a source:Source, lrmoo:F5_Item ;
     cidoc:P51_has_former_or_current_owner rfdb:HO_2 ;
     core:hasPlace rfdb:Place_P2 ;
     core:hasType rfdb:Libretto ;
-    dcterms:contributor rfdb:Contributor_1 ;
+    dcterms:contributor rfdb:Donor_1 ;
     cidoc:P138i_has_representation rfdb:DigitalCopy_11d .
 
 rfdb:Person_1 a core:Person ;
@@ -149,7 +149,7 @@ rfdb:Performance_1736 a lrmoo:F31_Performance ;
     core:hasPlace rfdb:Place_P1 ;
     cidoc:P16_used_specific_object rfdb:Libretto_11_manifestation .
 
-rfdb:Contributor_1 a foaf:Person ;
+rfdb:Donor_1 a foaf:Person ;
     rdfs:label "Anna Giust"@en ;
     foaf:name "Prof. Anna Giust"@en .
 

@@ -37,7 +37,7 @@ The schema includes these primary record types:
 - `rfdbs:SubjectShape`: subject, targeting `cidoc:E89_Propositional_Object`
 - `rfdbs:SourceTypeShape`: source type, targeting `core:Type`
 - `rfdbs:HoldingOrganizationShape`: holding organization, targeting `core:Organization`
-- `rfdbs:ContributorShape`: donor/contributor record for digital-copy provenance
+- `rfdbs:DonorShape`: donor of a source's digital copy, targeting `foaf:Agent`
 - `rfdbs:PerformanceShape`: staged performance, targeting `lrmoo:F31_Performance`
 - `rfdbs:LanguageShape`: controlled-vocabulary language record, targeting `dcterms:LinguisticSystem` (seeded from [Glottolog](https://glottolog.org/))
 
