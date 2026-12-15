@@ -29,6 +29,7 @@ SCHEMA = ROOT / "schema" / "schema.ttl"
 DATA = ROOT / "data"
 VOCAB = DATA / "vocab.ttl"
 EXAMPLE = DATA / "examples" / "data.ttl"
+MAX_DEPTH = 30
 
 PREFIX_LINE = re.compile(r"^[ \t]*@prefix\s+([\w-]*):\s*<([^>]*)>\s*\.", re.MULTILINE)
 SPARQL_PREFIX_LINE = re.compile(r"^[ \t]*PREFIX\s+([\w-]*):\s*<([^>]*)>", re.MULTILINE | re.IGNORECASE)
@@ -119,7 +120,10 @@ def check_example_data() -> bool:
     print(f"--- Example data conformance ({VOCAB.relative_to(ROOT)} + {EXAMPLE.relative_to(ROOT)}) ---")
     data_graph = load_graph(VOCAB, EXAMPLE)
     shacl_graph = load_graph(SCHEMA)
-    conforms, _, report = validate(data_graph, shacl_graph=shacl_graph)
+    # Temporary: every link carries sh:node, and the nested chains exceed
+    # pyshacl's default depth of 15. To be replaced by validating against a
+    # schema without the property-level sh:node links that targets cover.
+    conforms, _, report = validate(data_graph, shacl_graph=shacl_graph, max_validation_depth=MAX_DEPTH)
     print(report)
     return conforms
 

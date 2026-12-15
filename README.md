@@ -25,7 +25,8 @@ LRMoo hierarchy: a **Musical Work** is the abstract work; an **Expression** is a
 
 The schema includes these primary record types:
 
-- `rfdbs:MusicalWorkShape`: musical work, targeting `mm:MusicEntity`, constrained as `lrmoo:F1_Work`
+- `rfdbs:MusicalWorkShape`: musical work, targeting `mm:MusicEntity`, constrained as `lrmoo:F1_Work`, with the fields of `rfdbs:WorkShape`
+- `rfdbs:WorkShape`: work of any kind, musical or not, targeting `lrmoo:F1_Work`
 - `rfdbs:ExpressionShape`: expression, targeting `lrmoo:F2_Expression`
 - `rfdbs:ManifestationShape`: manifestation, targeting `lrmoo:F3_Manifestation`
 - `rfdbs:SourceShape`: source/item, targeting `source:Source` and `lrmoo:F5_Item`
@@ -41,7 +42,8 @@ The schema includes these primary record types:
 - `rfdbs:PerformanceShape`: staged performance, targeting `lrmoo:F31_Performance`
 - `rfdbs:LanguageShape`: controlled-vocabulary language record, targeting `dcterms:LinguisticSystem` (seeded from [Glottolog](https://glottolog.org/))
 
-Shapes with a `sh:property` on `rdfs:label` are standalone entities with their own identity and lifecycle; shapes without one are helper/bridge nodes meant to be handled inline wherever a parent shape references them (e.g. `rfdbs:AgentRoleShape`).
+A shape inherits the properties of the shapes it names with `sh:node`, as `rfdbs:MusicalWorkShape` inherits those of `rfdbs:WorkShape`.
+Shapes with a `sh:property` on `rdfs:label`, their own or inherited, are standalone entities with their own identity and lifecycle; shapes without one are helper/bridge nodes meant to be handled inline wherever a parent shape references them (e.g. `rfdbs:AgentRoleShape`).
 
 > Modeling principles and design decisions are in [docs/data-model.md](docs/data-model.md), external identifiers (VIAF, RISM) in [docs/external-identifiers.md](docs/external-identifiers.md), and the rules for consuming applications in [docs/application-rules.md](docs/application-rules.md). Per-shape fields and cardinalities live in the schema itself (`schema/schema.ttl`).
 

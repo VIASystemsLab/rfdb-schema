@@ -30,6 +30,15 @@ silently skip constraints.
 
 ---
 
+## Inherited fields
+
+A record's fields are the property shapes of its shape and of every shape that shape names with `sh:node` on the node shape itself, followed transitively.
+An `sh:node` inside a property shape is different: it constrains the linked record, and adds no field.
+`rfdbs:MusicalWorkShape` declares no property of its own: its fields, title included, come from `rfdbs:WorkShape`.
+Build forms and decide whether a shape is a standalone entity from that merged set, not from the shape's own properties alone.
+
+---
+
 ## Literal, language-tag, and date policies
 
 These are **principles any consuming application must honor**; the exact per-field

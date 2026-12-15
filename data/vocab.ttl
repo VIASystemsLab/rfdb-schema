@@ -43,6 +43,11 @@ rfdb:Librettista a core:Role, skos:Concept ;
   skos:altLabel "Librettist"@en ;
   skos:inScheme rfdb:RoleTypeScheme .
 
+rfdb:Autore a core:Role, skos:Concept ;
+  rdfs:label "Autore"@it ;
+  skos:altLabel "Author"@en ;
+  skos:inScheme rfdb:RoleTypeScheme .
+
 rfdb:Traduttore a core:Role, skos:Concept ;
   rdfs:label "Traduttore"@it ;
   skos:altLabel "Translator"@en ;

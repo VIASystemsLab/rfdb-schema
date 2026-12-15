@@ -75,7 +75,22 @@ Give each Expression its `dcterms:language`, so the language difference shows on
 
 In the example data, `rfdb:Libretto_11` is derivative of `rfdb:Libretto_11d_expression`, the Italian libretto printed in Milan in 1734, and both are components of the Work `rfdb:T11`.
 
-A free adaptation that changes the content, with new numbers or a new plot, is not a translation: it is a new Work.
+A free adaptation that changes the content, with new numbers or a new plot, is not a translation: it is a new Work, linked as the next subsection describes.
+
+### A Work based on or inspired by another Work
+
+A libretto based on a play or a novel, or an opera inspired by an earlier one, is a relation between Works.
+Every Work, musical or not, conforms to `rfdbs:WorkShape`, so the play or novel gets a Work record of its own, with its author through `core:hasAgentRole` and the Author role (`rfdb:Autore`).
+The derived Work points to the one it draws on, with one of two properties:
+
+- `lrmoo:R2_is_derivative_of` ("è basato su"): the derived Work modifies the content of the other, as a libretto reworks a play.
+- `lrmoo:R68_is_inspired_by` ("è ispirato a"): the other Work served as a source of ideas, without either being part of the other. It is the weaker claim; R2 is a sub-property of R68.
+
+The basis is always a Work, never a particular Expression of it, such as one translation of the play.
+
+What a Work is about, such as a story, a character or a historical event, stays a Subject (`cidoc:P129_is_about`).
+A Work the content is drawn from is linked with R2 or R68, not entered as a Subject, even though LRMoo makes every Work a propositional object, the class Subjects take.
+A Work can have both.
 
 ---
 
@@ -84,12 +99,16 @@ A free adaptation that changes the content, with new numbers or a new plot, is n
 Shapes fall into two roles, and the distinction is **derived from the schema, never
 hardcoded per class**:
 
-- **Standalone entity** — a shape that declares an `rdfs:label` property. It has its own
+- **Standalone entity** — a shape that declares an `rdfs:label` property, itself or
+  through a shape it names with `sh:node`. It has its own
   identity and lifecycle and is created/searched as a top-level record (Work, Person,
   Place, Organization, …).
 - **Helper/bridge node** — a shape with no `rdfs:label`. It only makes sense inline as
   part of a parent (e.g. `AgentRole`, which binds a Person to a Role). Consuming
   applications should render these inline and block top-level editing.
+
+A shape inherits from another by naming it with `sh:node`: `rfdbs:MusicalWorkShape` names `rfdbs:WorkShape`, so a musical work has every field of a Work, and the musical shape holds only what is specific to music.
+How applications build forms from this is in the [rules for consuming applications](application-rules.md#inherited-fields).
 
 The canonical bridge is **Agent Role**: contributor attribution (composer, librettist,
 conductor, …) is not a direct property but a small `core:AgentRole` node linking a Person

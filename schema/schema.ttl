@@ -183,13 +183,27 @@ rfdbs:SourceTypeShape
 
 # ================================
 # Shape for Musical Work (Opera/Composition)
+# A Work with music: it inherits every field from WorkShape through
+# sh:node, and holds here only what is specific to music.
 # ================================
 rfdbs:MusicalWorkShape
   a sh:NodeShape ;
   sh:targetClass mm:MusicEntity ;
   sh:class lrmoo:F1_Work ;
+  sh:node rfdbs:WorkShape ;
   rdfs:label "Musical Work"@en, "Opera musicale"@it ;
-  sh:description "A musical work such as an opera or composition. A work is the intellectual creation itself, distinct from its various expressions and manifestations."@en ;
+  sh:description "A musical work such as an opera or composition. A work is the intellectual creation itself, distinct from its various expressions and manifestations."@en .
+
+# ================================
+# Shape for Work (any LRMoo F1, musical or not)
+# Applies to every F1_Work, and MusicalWorkShape inherits its fields
+# through sh:node.
+# ================================
+rfdbs:WorkShape
+  a sh:NodeShape ;
+  sh:targetClass lrmoo:F1_Work ;
+  rdfs:label "Work"@en, "Opera"@it ;
+  sh:description "A work of any kind, musical or not: an opera, or a play or novel a libretto is based on. A work is the intellectual creation itself, distinct from its various expressions and manifestations."@en ;
   sh:property [
     sh:path rdfs:label ;
     sh:name "Title"@en, "Titolo"@it ;
@@ -199,7 +213,7 @@ rfdbs:MusicalWorkShape
       [ sh:datatype rdf:langString ]
       [ sh:datatype xsd:string ]
     ) ;
-    sh:description "A musical work must have exactly one label" ;
+    sh:description "A work must have exactly one label" ;
   ] ;
   sh:property [
     sh:path skos:altLabel ;
@@ -216,7 +230,7 @@ rfdbs:MusicalWorkShape
       [ sh:datatype xsd:gYear ]
       [ sh:datatype xsd:gYearMonth ]
     ) ;
-    sh:description "Year or date associated with the work, e.g., '1736'^^xsd:gYear" ;
+    sh:description "Year or date associated with the work, e.g., '1734'^^xsd:gYear" ;
   ] ;
   sh:property [
     sh:path owl:sameAs ;
@@ -239,7 +253,7 @@ rfdbs:MusicalWorkShape
     sh:nodeKind sh:IRI ;
     sh:class cidoc:E89_Propositional_Object ;
     sh:node rfdbs:SubjectShape ;
-    sh:description "Subject(s) of the work (themes, concepts, events, stories, characters, etc.)" ;
+    sh:description "Subject(s) of the work (themes, concepts, events, stories, characters, etc.). A work the content is drawn from is linked with R2 or R68, not entered as a subject." ;
   ] ;
   sh:property [
     sh:path core:hasAgentRole ;
@@ -247,7 +261,23 @@ rfdbs:MusicalWorkShape
     sh:nodeKind sh:IRI ;
     sh:class core:AgentRole ;
     sh:node rfdbs:AgentRoleShape ;
-    sh:description "Agent roles for the work: composer, etc." ;
+    sh:description "Agent roles for the work: author, composer, etc." ;
+  ] ;
+  sh:property [
+    sh:path lrmoo:R2_is_derivative_of ;
+    sh:name "Based on"@en, "È basato su"@it ;
+    sh:nodeKind sh:IRI ;
+    sh:class lrmoo:F1_Work ;
+    sh:node rfdbs:WorkShape ;
+    sh:description "Work whose content this work modifies, e.g. the play a libretto is based on (LRMoo R2 is derivative of / has derivative). Stored on the derived work." ;
+  ] ;
+  sh:property [
+    sh:path lrmoo:R68_is_inspired_by ;
+    sh:name "Inspired by"@en, "È ispirato a"@it ;
+    sh:nodeKind sh:IRI ;
+    sh:class lrmoo:F1_Work ;
+    sh:node rfdbs:WorkShape ;
+    sh:description "Work that served as a source of ideas for this work, without either being part of the other (LRMoo R68 is inspired by / is inspiration for). Weaker than R2. Stored on the derived work." ;
   ] .
 
 # ================================
