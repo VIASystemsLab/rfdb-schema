@@ -2,7 +2,10 @@
 """Validate the rfdb SHACL schema and example data.
 
 Three checks:
-1. schema/schema.ttl is well-formed SHACL (meta-SHACL validation).
+1. schema/schema.ttl and schema/schema_no_recursion.ttl are valid SHACL
+   (meta-SHACL validation). Whether the schema follows this repository's
+   own rules is checked by lint_shacl.py, and whether the derived file is
+   current by derive_schema.py --check.
 2. schema/schema.ttl declares its own metadata: exactly one owl:versionInfo
    on an owl:Ontology node, exactly one owl:versionIRI on it, equal to the
    ontology IRI followed by that version, and one sh:declare per @prefix line with the
@@ -11,8 +14,10 @@ Three checks:
    too, but the schema uses @prefix, so each one prints a warning.
    Every prefix of every Turtle file under data/ must also be declared
    there with the same namespace, so the map covers the data too.
-3. data/examples/data.ttl conforms to schema/schema.ttl once loaded
-   together with the shared vocabulary in data/vocab.ttl.
+3. data/examples/data.ttl conforms to schema/schema_no_recursion.ttl once
+   loaded together with the shared vocabulary in data/vocab.ttl. The derived
+   file has no recursive sh:node, so validation needs no depth limit, and it
+   gives the same result as schema.ttl (see derive_schema.py).
 
 Run via: uv run --with-requirements scripts/requirements.txt scripts/validate_shacl.py
 """
@@ -22,14 +27,15 @@ import sys
 from pathlib import Path
 
 from pyshacl import validate
+from pyshacl.errors import ReportableRuntimeError
 from rdflib import OWL, Graph
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "schema" / "schema.ttl"
+SCHEMA_NO_RECURSION = ROOT / "schema" / "schema_no_recursion.ttl"
 DATA = ROOT / "data"
 VOCAB = DATA / "vocab.ttl"
 EXAMPLE = DATA / "examples" / "data.ttl"
-MAX_DEPTH = 30
 
 PREFIX_LINE = re.compile(r"^[ \t]*@prefix\s+([\w-]*):\s*<([^>]*)>\s*\.", re.MULTILINE)
 SPARQL_PREFIX_LINE = re.compile(r"^[ \t]*PREFIX\s+([\w-]*):\s*<([^>]*)>", re.MULTILINE | re.IGNORECASE)
@@ -43,11 +49,19 @@ def load_graph(*paths: Path) -> Graph:
 
 
 def check_meta_shacl() -> bool:
-    print(f"--- SHACL self-validation ({SCHEMA.relative_to(ROOT)}) ---")
-    shapes_graph = load_graph(SCHEMA)
-    conforms, _, report = validate(shapes_graph, shacl_graph=shapes_graph, meta_shacl=True)
-    print(report)
-    return conforms
+    ok = True
+    for path in (SCHEMA, SCHEMA_NO_RECURSION):
+        print(f"--- SHACL self-validation ({path.relative_to(ROOT)}) ---")
+        shapes_graph = load_graph(path)
+        # pyshacl raises, rather than returning a report, when the shapes
+        # graph itself fails meta-SHACL; its message holds the report.
+        try:
+            conforms, _, report = validate(shapes_graph, shacl_graph=shapes_graph, meta_shacl=True)
+        except ReportableRuntimeError as exc:
+            conforms, report = False, str(exc)
+        print(report)
+        ok = ok and conforms
+    return ok
 
 
 def check_schema_metadata() -> bool:
@@ -117,13 +131,13 @@ def check_example_data() -> bool:
         print(f"--- Skipping example data check: {EXAMPLE} not found ---")
         return True
 
-    print(f"--- Example data conformance ({VOCAB.relative_to(ROOT)} + {EXAMPLE.relative_to(ROOT)}) ---")
+    print(
+        f"--- Example data conformance ({VOCAB.relative_to(ROOT)} + {EXAMPLE.relative_to(ROOT)}"
+        f" against {SCHEMA_NO_RECURSION.relative_to(ROOT)}) ---"
+    )
     data_graph = load_graph(VOCAB, EXAMPLE)
-    shacl_graph = load_graph(SCHEMA)
-    # Temporary: every link carries sh:node, and the nested chains exceed
-    # pyshacl's default depth of 15. To be replaced by validating against a
-    # schema without the property-level sh:node links that targets cover.
-    conforms, _, report = validate(data_graph, shacl_graph=shacl_graph, max_validation_depth=MAX_DEPTH)
+    shacl_graph = load_graph(SCHEMA_NO_RECURSION)
+    conforms, _, report = validate(data_graph, shacl_graph=shacl_graph)
     print(report)
     return conforms
 

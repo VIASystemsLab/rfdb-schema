@@ -150,7 +150,7 @@ rfdb:Performance_1736 a lrmoo:F31_Performance ;
     core:hasPlace rfdb:Place_P1 ;
     cidoc:P16_used_specific_object rfdb:Libretto_11_manifestation .
 
-rfdb:Donor_1 a foaf:Person ;
+rfdb:Donor_1 a foaf:Agent, foaf:Person ;
     rdfs:label "Anna Giust"@en ;
     foaf:name "Prof. Anna Giust"@en .
 

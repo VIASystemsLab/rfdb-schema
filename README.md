@@ -7,6 +7,7 @@ This repository is the single source of truth for the shared schema and vocabula
 ## Contents
 
 - `schema/schema.ttl` — SHACL shapes constraining the data model (LRMoo + CIDOC-CRM alignment).
+- `schema/schema_no_recursion.ttl` — generated from `schema/schema.ttl`, without the `sh:node` on links. Load this file to validate data; never edit it by hand. Why the two give the same result is in [docs/data-model.md](docs/data-model.md#intentional-modeling-decisions).
 - `data/vocab.ttl` — shared controlled vocabulary/terms used by the schema. Concepts are defined only in `data/vocab.ttl`: the example data refers to them by IRI and never redefines them.
 - `data/examples/data.ttl` — optional example data illustrating the model (a musical work, its libretto expressions and editions, performance, agents, roles, and sources). Consumers may skip this file entirely — it is not required for validation against the schema.
 - `docs/data-model.md` — modeling principles and design decisions behind the schema: vocabularies used and for what, WEMI layering and link direction, the Agent Role bridge pattern.
@@ -90,6 +91,7 @@ Pin a tag and sync only the files you need, e.g.:
 ```bash
 git clone --depth 1 --branch v2.2.2 https://github.com/VIASystemsLab/rfdb-schema.git /tmp/rfdb-schema
 cp /tmp/rfdb-schema/schema/schema.ttl path/to/your/schema.ttl
+cp /tmp/rfdb-schema/schema/schema_no_recursion.ttl path/to/your/schema_no_recursion.ttl
 cp /tmp/rfdb-schema/data/vocab.ttl path/to/your/vocab.ttl
 # optional:
 cp /tmp/rfdb-schema/data/examples/data.ttl path/to/your/examples/data.ttl
@@ -101,7 +103,20 @@ Consumers only need `schema/`, `data/vocab.ttl`, and optionally `data/examples/d
 
 ## Development
 
-Changes are validated with [pre-commit](https://pre-commit.com/) via [uv](https://docs.astral.sh/uv/): Turtle syntax for every `.ttl` file, SHACL self-consistency of `schema/schema.ttl`, and conformance of `data/examples/data.ttl` against the schema (loaded together with `data/vocab.ttl`). The same checks run in CI on every push to `main` and every pull request (`.github/workflows/ci.yml`).
+Changes are validated with [pre-commit](https://pre-commit.com/) via [uv](https://docs.astral.sh/uv/), in this order:
+
+- Turtle syntax for every `.ttl` file (`scripts/validate_ttl.py`).
+- The schema's own well-formedness rules, W1 to W7 (`scripts/lint_shacl.py`, whose docstring lists them).
+- That `schema/schema_no_recursion.ttl` matches `schema/schema.ttl` (`scripts/derive_schema.py --check`).
+- SHACL self-consistency of both schema files, the schema's version and prefix map, and conformance of `data/examples/data.ttl`, loaded together with `data/vocab.ttl`, against `schema/schema_no_recursion.ttl` (`scripts/validate_shacl.py`).
+
+The same checks run in CI on every push to `main` and every pull request (`.github/workflows/ci.yml`).
+
+After changing `schema/schema.ttl`, regenerate the derived file and commit both:
+
+```bash
+uv run --with-requirements scripts/requirements.txt scripts/derive_schema.py
+```
 
 To enable the checks locally, install pre-commit as a uv tool, then install the git hook in your clone:
 

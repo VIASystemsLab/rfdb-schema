@@ -304,7 +304,7 @@ rfdbs:ExpressionShape
     sh:name "Musical work"@en, "Opera musicale"@it ;
     sh:maxCount 1 ;
     sh:nodeKind sh:IRI ;
-    sh:class lrmoo:F1_Work ;
+    sh:class lrmoo:F1_Work, mm:MusicEntity ;
     sh:node rfdbs:MusicalWorkShape ;
     sh:description "The Musical Work this expression is a component of (e.g. the opera a libretto belongs to). Inverse of cidoc:P148_has_component; gives a single child→parent link direction across the WEMI chain." ;
   ] ;
@@ -558,6 +558,7 @@ rfdbs:SourceShape
     sh:name "Digital copy donor"@en, "Donatore della copia digitale"@it ;
     sh:maxCount 1 ;
     sh:nodeKind sh:IRI ;
+    sh:class foaf:Agent ;
     sh:node rfdbs:DonorShape ;
     sh:description "Donor/provider of the digital copy of this source, when distinct from its physical owner (P51_has_former_or_current_owner)." ;
   ] ;
@@ -843,10 +844,12 @@ rfdbs:LanguageShape
 # donor/provenance attribution is intentionally modeled with
 # dcterms:contributor, not with the open core:Role vocabulary used by
 # core:hasAgentRole bridge records for creative/performance participation.
-# a node can only satisfy this shape if it is explicitly typed
-# foaf:Person or foaf:Organization, which none of the core:-typed
-# entities elsewhere in this file are. Reusing a core:Person node here
-# would require deliberately adding that type, not an accidental slip.
+# A donor is typed foaf:Agent, the class the source's link states and
+# this shape targets, and also foaf:Person or foaf:Organization. A node
+# can only satisfy this shape with those explicit types, which none of
+# the core:-typed entities elsewhere in this file have. Reusing a
+# core:Person node here would require deliberately adding those types,
+# not an accidental slip.
 # ================================
 rfdbs:DonorShape
 a sh:NodeShape ;
@@ -908,7 +911,7 @@ rfdbs:PerformanceShape
     sh:name "Work performed"@en, "Opera rappresentata"@it ;
     sh:minCount 1 ;
     sh:nodeKind sh:IRI ;
-    sh:class lrmoo:F1_Work ;
+    sh:class lrmoo:F1_Work, mm:MusicEntity ;
     sh:node rfdbs:MusicalWorkShape ;
     sh:description "The Work performed (R80 performed / is performed in)" ;
   ] ;

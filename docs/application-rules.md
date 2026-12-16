@@ -27,6 +27,7 @@ declares the matching RDF class. **Payloads must therefore carry explicit `@type
 values** — most importantly [bridge nodes](data-model.md#standalone-entities-vs-helperbridge-nodes), which the schema validates by class (an
 `AgentRole` payload must include `core:AgentRole` in its `@type`). Omitting `@type` can
 silently skip constraints.
+A linked record carries every class the link states: a donor is `foaf:Agent` and `foaf:Person` or `foaf:Organization`, and the work an Expression belongs to is `lrmoo:F1_Work` and `mm:MusicEntity`.
 
 ---
 
@@ -36,6 +37,15 @@ A record's fields are the property shapes of its shape and of every shape that s
 An `sh:node` inside a property shape is different: it constrains the linked record, and adds no field.
 `rfdbs:MusicalWorkShape` declares no property of its own: its fields, title included, come from `rfdbs:WorkShape`.
 Build forms and decide whether a shape is a standalone entity from that merged set, not from the shape's own properties alone.
+
+---
+
+## Which schema file to load
+
+Read `schema/schema.ttl` to build forms: the `sh:node` on each link names the form of the linked record.
+Load `schema/schema_no_recursion.ttl` to validate data.
+It gives the same result as `schema/schema.ttl`, needs no recursion depth limit, and reports each error once, on the record that has it.
+Every release ships both; copy them together.
 
 ---
 

@@ -19,9 +19,23 @@ repos:
         language: system
         files: \.ttl$
 
+      - id: shacl-lint
+        name: Check the schema follows the well-formedness rules
+        entry: uv run --with-requirements scripts/requirements.txt scripts/lint_shacl.py
+        language: system
+        files: ^schema/schema\.ttl$
+        pass_filenames: false
+
+      - id: schema-no-recursion
+        name: Check schema_no_recursion.ttl is current
+        entry: uv run --with-requirements scripts/requirements.txt scripts/derive_schema.py --check
+        language: system
+        files: ^(schema/schema(_no_recursion)?\.ttl|scripts/derive_schema\.py)$
+        pass_filenames: false
+
       - id: shacl-validate
         name: Validate SHACL schema and example data conformance
         entry: uv run --with-requirements scripts/requirements.txt scripts/validate_shacl.py
         language: system
-        files: ^(schema/schema\.ttl|data/.*\.ttl)$
+        files: ^(schema/.*\.ttl|data/.*\.ttl)$
         pass_filenames: false
