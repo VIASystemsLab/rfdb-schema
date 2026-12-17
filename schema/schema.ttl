@@ -168,11 +168,16 @@ rfdbs:PlaceShape
 # ================================
 # Shape for Subject
 # ================================
+# A subject is a heading for what a work is about, like a role or a type:
+# a concept typed source:Subject and skos:Concept, in rfdb:SubjectScheme.
+# It does not target cidoc:E89_Propositional_Object: under RDFS inference
+# with CIDOC CRM and LRMoo, works, expressions and digital copies are E89
+# too, and would all be checked as subjects.
 rfdbs:SubjectShape
   a sh:NodeShape ;
-  sh:targetClass cidoc:E89_Propositional_Object ;
+  sh:targetClass source:Subject ;
   rdfs:label "Subject"@en, "Soggetto"@it ;
-  sh:description "A subject, theme, concept, or topic that can be associated with musical works or other resources. Subjects include stories, plots, characters, and narrative elements."@en ;
+  sh:description "A subject heading: what a work is about, such as a story, a theme, a character, a historical event or a real person. A concept typed source:Subject and skos:Concept, in rfdb:SubjectScheme."@en ;
   sh:property [
     sh:path rdfs:label ;
     sh:name "Name"@en, "Nome"@it ;
@@ -294,9 +299,9 @@ rfdbs:WorkShape
     sh:path cidoc:P129_is_about ;
     sh:name "Subjects"@en, "Soggetti"@it ;
     sh:nodeKind sh:IRI ;
-    sh:class cidoc:E89_Propositional_Object ;
+    sh:class source:Subject ;
     sh:node rfdbs:SubjectShape ;
-    sh:description "Subject(s) of the work (themes, concepts, events, stories, characters, etc.). A work the content is drawn from is linked with R2 or R68, not entered as a subject." ;
+    sh:description "Subject(s) of the work, as headings from rfdb:SubjectScheme: stories, themes, characters, events, real people. A work the content is drawn from is linked with R2 or R68, not entered as a subject." ;
   ] ;
   sh:property [
     sh:path core:hasAgentRole ;

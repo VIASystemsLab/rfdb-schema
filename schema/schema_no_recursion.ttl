@@ -653,7 +653,7 @@ rfdbs:SourceTypeShape a sh:NodeShape ;
 rfdbs:SubjectShape a sh:NodeShape ;
     rdfs:label "Subject"@en,
         "Soggetto"@it ;
-    sh:description "A subject, theme, concept, or topic that can be associated with musical works or other resources. Subjects include stories, plots, characters, and narrative elements."@en ;
+    sh:description "A subject heading: what a work is about, such as a story, a theme, a character, a historical event or a real person. A concept typed source:Subject and skos:Concept, in rfdb:SubjectScheme."@en ;
     sh:property [ sh:description "A subject must have exactly one label" ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -666,7 +666,7 @@ rfdbs:SubjectShape a sh:NodeShape ;
             sh:name "Alternative names"@en,
                 "Nomi alternativi"@it ;
             sh:path skos:altLabel ] ;
-    sh:targetClass cidoc:E89_Propositional_Object .
+    sh:targetClass source:Subject .
 
 rfdbs:WorkShape a sh:NodeShape ;
     rdfs:label "Work"@en,
@@ -703,8 +703,8 @@ rfdbs:WorkShape a sh:NodeShape ;
                 "Identificativo VIAF"@it ;
             sh:path wdt:P214 ;
             sh:pattern "^[1-9]([0-9]{1,8}|[0-9]{18,21})$" ],
-        [ sh:class cidoc:E89_Propositional_Object ;
-            sh:description "Subject(s) of the work (themes, concepts, events, stories, characters, etc.). A work the content is drawn from is linked with R2 or R68, not entered as a subject." ;
+        [ sh:class source:Subject ;
+            sh:description "Subject(s) of the work, as headings from rfdb:SubjectScheme: stories, themes, characters, events, real people. A work the content is drawn from is linked with R2 or R68, not entered as a subject." ;
             sh:name "Subjects"@en,
                 "Soggetti"@it ;
             sh:nodeKind sh:IRI ;

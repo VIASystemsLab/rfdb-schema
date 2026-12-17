@@ -30,7 +30,7 @@ column is the durable contract, not an exhaustive property list.
 | `core:` | [Polifonia Core](https://github.com/polifonia-project/core-ontology) | People, roles, places and their level (Country, Region, Province, City, District, Street, PhysicalSite), organizations, source/document types, and the Agent-Role bridge that binds an agent to a role. |
 | `geo:` | [W3C Basic Geo (WGS84 lat/long)](https://www.w3.org/2003/01/geo/) | Place coordinates (`geo:lat`, `geo:long`) in decimal degrees. Not GeoSPARQL, which some tools also call `geo:`: see [Intentional modeling decisions](#intentional-modeling-decisions). |
 | `mm:` | [Polifonia Music Meta](https://github.com/polifonia-project/music-meta-ontology) | The music-domain typing of a Musical Work (`mm:MusicEntity`). |
-| `source:` | [Polifonia Source](https://github.com/polifonia-project/source-ontology) | The Source/Item as a physical or documentary copy held by an institution. |
+| `source:` | [Polifonia Source](https://github.com/polifonia-project/source-ontology) | The Source/Item as a physical or documentary copy held by an institution, and the class of subject headings (`source:Subject`). |
 | `dcterms:` | [Dublin Core Terms](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/) | Dates, language references, identifiers (shelfmarks), the Language controlled-vocabulary class, and the digital-copy donor link (`dcterms:contributor`). |
 | `prism:` | [PRISM](https://www.w3.org/submissions/prism/) | Publication dates for Manifestations and Sources. |
 | `foaf:` | [FOAF](http://xmlns.com/foaf/spec/) | Donor/provenance agents (Donor), kept deliberately distinct from `core:` creative agents — see [Intentional modeling decisions](#intentional-modeling-decisions). |
@@ -90,7 +90,7 @@ The derived Work points to the one it draws on, with one of two properties:
 The basis is always a Work, never a particular Expression of it, such as one translation of the play.
 
 What a Work is about, such as a story, a character or a historical event, stays a Subject (`cidoc:P129_is_about`).
-A Work the content is drawn from is linked with R2 or R68, not entered as a Subject, even though LRMoo makes every Work a propositional object, the class Subjects take.
+A Work the content is drawn from is linked with R2 or R68, not entered as a Subject.
 A Work can have both.
 
 ---
@@ -195,3 +195,10 @@ These are fundamental choices of the model, each with the reasoning behind it.
    Currently they have no Expressions, Manifestations or Items here.
    `rfdbs:MusicalWorkShape` inherits every field of `rfdbs:WorkShape` through a node-level `sh:node`, so both kinds share one set of work fields, and the musical shape holds only what is specific to music.
    How applications read inherited fields is in the [rules for consuming applications](application-rules.md#inherited-fields).
+
+7. **Subjects are headings in a concept scheme, like roles and types.**
+   In CIDOC CRM, `cidoc:P129_is_about` runs from the work to whatever it is about, of any class: a story is a propositional object, a historical event an event, a tsar a person.
+   A link here has one form, so the schema does not link a work to people, events and stories directly.
+   It links to a subject heading instead, a concept typed `source:Subject` and `skos:Concept`, in `rfdb:SubjectScheme`, as roles are `core:Role` and `skos:Concept` in `rfdb:RoleTypeScheme`.
+   `source:Subject` is Polifonia Source's class for what a source is about; this schema uses it for what a work is about.
+   Subjects are not typed `cidoc:E89_Propositional_Object`: in CIDOC CRM that class is the side that is about something, and under RDFS inference with CIDOC CRM and LRMoo every work, expression and digital copy is one too.
