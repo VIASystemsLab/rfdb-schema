@@ -4,7 +4,7 @@
 @prefix core: <https://w3id.org/polifonia/ontology/core/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
-@prefix geo1: <http://www.w3.org/2003/01/geo/wgs84_pos#> .
+@prefix geo: <http://www.w3.org/2003/01/geo/wgs84_pos#> .
 @prefix lrmoo: <http://iflastandards.info/ns/lrm/lrmoo/> .
 @prefix mm: <https://w3id.org/polifonia/ontology/music-meta/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
@@ -13,7 +13,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix rfdb: <https://rosfeatr.eu/rdf/data/> .
 @prefix rfdbs: <https://rosfeatr.eu/rdf/schema/> .
-@prefix schema1: <http://schema.org/> .
+@prefix schema: <http://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix source: <https://w3id.org/polifonia/ontology/source/> .
@@ -127,43 +127,43 @@ rfdbs:DigitalCopyShape a sh:NodeShape ;
             sh:minCount 1 ;
             sh:name "File name"@en,
                 "Nome del file"@it ;
-            sh:path schema1:name ],
+            sh:path schema:name ],
         [ sh:description "MIME type; always application/pdf" ;
             sh:hasValue "application/pdf" ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
             sh:name "Format"@en,
                 "Formato"@it ;
-            sh:path schema1:encodingFormat ],
+            sh:path schema:encodingFormat ],
         [ sh:datatype xsd:anyURI ;
             sh:description "Stable backend-relative download path (/api/sources/{id}/files/{fileId})" ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
             sh:name "Download URL"@en,
                 "URL di download"@it ;
-            sh:path schema1:contentUrl ],
+            sh:path schema:contentUrl ],
         [ sh:datatype xsd:integer ;
             sh:description "File size in bytes" ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
             sh:name "File size (bytes)"@en,
                 "Dimensione del file (byte)"@it ;
-            sh:path schema1:contentSize ],
+            sh:path schema:contentSize ],
         [ sh:datatype xsd:string ;
             sh:description "SHA-256 checksum of the file content (integrity / dedup)" ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
             sh:name "SHA-256 checksum"@en,
                 "Checksum SHA-256"@it ;
-            sh:path schema1:sha256 ],
+            sh:path schema:sha256 ],
         [ sh:datatype xsd:integer ;
             sh:description "Page count (from pypdf); absent if the PDF could not be parsed" ;
             sh:maxCount 1 ;
             sh:minCount 0 ;
             sh:name "Number of pages"@en,
                 "Numero di pagine"@it ;
-            sh:path schema1:numberOfPages ] ;
-    sh:targetClass schema1:DigitalDocument .
+            sh:path schema:numberOfPages ] ;
+    sh:targetClass schema:DigitalDocument .
 
 rfdbs:DonorShape a sh:NodeShape ;
     rdfs:label "Donor"@en,
@@ -497,7 +497,7 @@ rfdbs:PlaceShape a sh:NodeShape ;
             sh:minInclusive -90 ;
             sh:name "Latitude"@en,
                 "Latitudine"@it ;
-            sh:path geo1:lat ],
+            sh:path geo:lat ],
         [ sh:datatype xsd:decimal ;
             sh:description "WGS84 longitude in decimal degrees, positive east, e.g. 9.2" ;
             sh:maxCount 1 ;
@@ -505,7 +505,7 @@ rfdbs:PlaceShape a sh:NodeShape ;
             sh:minInclusive -180 ;
             sh:name "Longitude"@en,
                 "Longitudine"@it ;
-            sh:path geo1:long ] ;
+            sh:path geo:long ] ;
     sh:targetClass core:Place ;
     sh:xone ( [ rdfs:label "Country"@en,
                     "Stato"@it ;
@@ -642,7 +642,7 @@ rfdbs:SourceShape a sh:NodeShape ;
                 "Donatore della copia digitale"@it ;
             sh:nodeKind sh:IRI ;
             sh:path dcterms:contributor ],
-        [ sh:class schema1:DigitalDocument ;
+        [ sh:class schema:DigitalDocument ;
             sh:description "Digitised copies (PDF scans) of this source (Copie digitali). Managed via the file-upload panel, not the generic form." ;
             sh:minCount 0 ;
             sh:name "Digital copies"@en,

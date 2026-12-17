@@ -13,7 +13,9 @@ Three checks:
    the file's text. SPARQL-style PREFIX lines are valid Turtle and count
    too, but the schema uses @prefix, so each one prints a warning.
    Every prefix of every Turtle file under data/ must also be declared
-   there with the same namespace, so the map covers the data too.
+   there with the same namespace, so the map covers the data too. So must
+   every prefix of schema/schema_no_recursion.ttl, so that the two schema
+   files use the same prefix names.
 3. data/examples/data.ttl conforms to schema/schema_no_recursion.ttl once
    loaded together with the shared vocabulary in data/vocab.ttl. The derived
    file has no recursive sh:node, so validation needs no depth limit, and it
@@ -117,7 +119,7 @@ def check_schema_metadata() -> bool:
 
     declared_map = dict(declared)
     data_files = sorted(DATA.rglob("*.ttl"))
-    for path in data_files:
+    for path in [SCHEMA_NO_RECURSION, *data_files]:
         text = path.read_text(encoding="utf-8")
         for p, ns in PREFIX_LINE.findall(text) + SPARQL_PREFIX_LINE.findall(text):
             if p not in declared_map:
