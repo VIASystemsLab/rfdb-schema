@@ -14,6 +14,10 @@ schema follows these rules. Terms:
 - A standalone shape has an rdfs:label property shape, its own or inherited.
   Every other shape is a helper, created only from the form of a record
   that links to it.
+- A type choice is an sh:xone or sh:or on a NodeShape itself whose every
+  branch states exactly one sh:class. Forms offer it as a choice between
+  those classes, labelled from the branches' rdfs:label. A label, or any
+  other annotation, on a branch does not change what the branch is.
 
 Rules, errors unless marked:
 
@@ -33,7 +37,8 @@ W6  A standalone shape's own rdfs:label property has sh:minCount 1 or more,
     and a helper shape is named by the sh:node of some link. Skipped if W4
     fails.
 W7  Warning: every property shape has exactly one sh:name, and every
-    NodeShape exactly one rdfs:label, in each of English and Italian.
+    NodeShape and every branch of a type choice exactly one rdfs:label, in
+    each of English and Italian.
 
 Paths are compared as RDF terms: the schema uses only IRI paths.
 
@@ -139,6 +144,16 @@ class Schema:
 
     def is_standalone(self, shape: Node) -> bool:
         return any(self.path(p) == RDFS.label for p in self.merged_properties(shape))
+
+    def type_choices(self, shape: Node) -> list[list[Node]]:
+        """The branches of each type choice on the shape itself."""
+        out = []
+        for operator in (SH.xone, SH["or"]):
+            for head in self.graph.objects(shape, operator):
+                branches = list(Collection(self.graph, head))
+                if branches and all(len(self.classes(b)) == 1 for b in branches):
+                    out.append(branches)
+        return out
 
 
 def covered_links(graph: Graph) -> set[tuple[Node, Node]]:
@@ -287,6 +302,13 @@ def _w7(schema: Schema) -> list[Finding]:
             if any(n != 1 for n in counts.values()):
                 out.append(Finding("W7", WARNING, "name-count", shape, schema.path(prop),
                                    f"expected one sh:name per language, found {counts}"))
+        for branches in schema.type_choices(shape):
+            for branch in branches:
+                counts = _counts_per_language(list(schema.graph.objects(branch, RDFS.label)))
+                if any(n != 1 for n in counts.values()):
+                    (cls,) = schema.classes(branch)
+                    out.append(Finding("W7", WARNING, "choice-label-count", shape, None,
+                                       f"the type choice {schema.short(cls)} needs one rdfs:label per language, found {counts}"))
     return out
 
 

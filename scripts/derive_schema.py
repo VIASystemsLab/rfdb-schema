@@ -42,7 +42,7 @@ REGENERATE = "uv run --with-requirements scripts/requirements.txt scripts/derive
 def derive(shapes: Graph) -> Graph:
     """A copy of `shapes` without the covered property-level sh:node triples."""
     dropped = {(prop, SH.node, named) for prop, named in covered_links(shapes)}
-    out = Graph()
+    out = Graph(bind_namespaces="none")
     for prefix, namespace in shapes.namespaces():
         out.bind(prefix, namespace, override=True, replace=True)
     for triple in shapes:
@@ -65,7 +65,9 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--check", action="store_true", help="only check that the output is current")
     args = parser.parse_args(argv)
 
-    derived = derive(Graph().parse(args.schema, format="turtle"))
+    # rdflib binds geo: and schema: to other namespaces by default, and would
+    # rename the schema's own prefixes to geo1: and schema1: on parsing.
+    derived = derive(Graph(bind_namespaces="none").parse(args.schema, format="turtle"))
 
     if not args.check:
         args.output.write_text(render(derived), encoding="utf-8", newline="\n")

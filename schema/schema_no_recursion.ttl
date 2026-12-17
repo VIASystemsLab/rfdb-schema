@@ -4,15 +4,16 @@
 @prefix core: <https://w3id.org/polifonia/ontology/core/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
-@prefix geo1: <http://www.w3.org/2003/01/geo/wgs84_pos#> .
+@prefix geo: <http://www.w3.org/2003/01/geo/wgs84_pos#> .
 @prefix lrmoo: <http://iflastandards.info/ns/lrm/lrmoo/> .
 @prefix mm: <https://w3id.org/polifonia/ontology/music-meta/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix prism: <http://prismstandard.org/namespaces/basic/2.0/> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rfdb: <https://rosfeatr.eu/rdf/data/> .
 @prefix rfdbs: <https://rosfeatr.eu/rdf/schema/> .
-@prefix schema1: <http://schema.org/> .
+@prefix schema: <http://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix source: <https://w3id.org/polifonia/ontology/source/> .
@@ -126,43 +127,43 @@ rfdbs:DigitalCopyShape a sh:NodeShape ;
             sh:minCount 1 ;
             sh:name "File name"@en,
                 "Nome del file"@it ;
-            sh:path schema1:name ],
+            sh:path schema:name ],
         [ sh:description "MIME type; always application/pdf" ;
             sh:hasValue "application/pdf" ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
             sh:name "Format"@en,
                 "Formato"@it ;
-            sh:path schema1:encodingFormat ],
+            sh:path schema:encodingFormat ],
         [ sh:datatype xsd:anyURI ;
             sh:description "Stable backend-relative download path (/api/sources/{id}/files/{fileId})" ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
             sh:name "Download URL"@en,
                 "URL di download"@it ;
-            sh:path schema1:contentUrl ],
+            sh:path schema:contentUrl ],
         [ sh:datatype xsd:integer ;
             sh:description "File size in bytes" ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
             sh:name "File size (bytes)"@en,
                 "Dimensione del file (byte)"@it ;
-            sh:path schema1:contentSize ],
+            sh:path schema:contentSize ],
         [ sh:datatype xsd:string ;
             sh:description "SHA-256 checksum of the file content (integrity / dedup)" ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
             sh:name "SHA-256 checksum"@en,
                 "Checksum SHA-256"@it ;
-            sh:path schema1:sha256 ],
+            sh:path schema:sha256 ],
         [ sh:datatype xsd:integer ;
             sh:description "Page count (from pypdf); absent if the PDF could not be parsed" ;
             sh:maxCount 1 ;
             sh:minCount 0 ;
             sh:name "Number of pages"@en,
                 "Numero di pagine"@it ;
-            sh:path schema1:numberOfPages ] ;
-    sh:targetClass schema1:DigitalDocument .
+            sh:path schema:numberOfPages ] ;
+    sh:targetClass schema:DigitalDocument .
 
 rfdbs:DonorShape a sh:NodeShape ;
     rdfs:label "Donor"@en,
@@ -183,13 +184,31 @@ rfdbs:DonorShape a sh:NodeShape ;
             sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
             sh:path foaf:name ] ;
     sh:targetClass foaf:Agent ;
-    sh:xone ( [ sh:class foaf:Person ] [ sh:class foaf:Organization ] ) .
+    sh:xone ( [ rdfs:label "Person"@en,
+                    "Persona"@it ;
+                sh:class foaf:Person ] [ rdfs:label "Organization"@en,
+                    "Organizzazione"@it ;
+                sh:class foaf:Organization ] ) .
 
 rfdbs:ExpressionShape a sh:NodeShape ;
     rdfs:label "Expression"@en,
         "Espressione"@it ;
     sh:description "An Expression is a specific intellectual realization of a MusicalWork. For example, a Libretto is an Expression of an Opera (MusicalWork)."@en ;
-    sh:property [ sh:datatype xsd:string ;
+    sh:property [ sh:class core:AgentRole ;
+            sh:description "Agent roles for the expression: librettist (original/translator), arranger, etc." ;
+            sh:name "Persons and roles"@en,
+                "Persone e ruoli"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path core:hasAgentRole ],
+        [ sh:datatype xsd:string ;
+            sh:description "VIAF cluster ID (Wikidata P214) of the expression, e.g. a translation, stored as Wikidata stores it: the bare ID text, e.g. \"308534901\". The VIAF IRI is http://viaf.org/viaf/ followed by the ID, the formatter URI for RDF resource (P1921) Wikidata declares for P214." ;
+            sh:maxCount 1 ;
+            sh:minCount 0 ;
+            sh:name "VIAF ID"@en,
+                "Identificativo VIAF"@it ;
+            sh:path wdt:P214 ;
+            sh:pattern "^[1-9]([0-9]{1,8}|[0-9]{18,21})$" ],
+        [ sh:datatype xsd:string ;
             sh:description "Optional free-text note for the expression" ;
             sh:maxCount 1 ;
             sh:name "Note"@en,
@@ -228,21 +247,7 @@ rfdbs:ExpressionShape a sh:NodeShape ;
             sh:description "Alternate names for the expression" ;
             sh:name "Alternative titles"@en,
                 "Titoli alternativi"@it ;
-            sh:path skos:altLabel ],
-        [ sh:class core:AgentRole ;
-            sh:description "Agent roles for the expression: librettist (original/translator), arranger, etc." ;
-            sh:name "Persons and roles"@en,
-                "Persone e ruoli"@it ;
-            sh:nodeKind sh:IRI ;
-            sh:path core:hasAgentRole ],
-        [ sh:datatype xsd:string ;
-            sh:description "VIAF cluster ID (Wikidata P214) of the expression, e.g. a translation, stored as Wikidata stores it: the bare ID text, e.g. \"308534901\". The VIAF IRI is http://viaf.org/viaf/ followed by the ID, the formatter URI for RDF resource (P1921) Wikidata declares for P214." ;
-            sh:maxCount 1 ;
-            sh:minCount 0 ;
-            sh:name "VIAF ID"@en,
-                "Identificativo VIAF"@it ;
-            sh:path wdt:P214 ;
-            sh:pattern "^[1-9]([0-9]{1,8}|[0-9]{18,21})$" ] ;
+            sh:path skos:altLabel ] ;
     sh:targetClass lrmoo:F2_Expression .
 
 rfdbs:HoldingOrganizationShape a sh:NodeShape ;
@@ -492,7 +497,7 @@ rfdbs:PlaceShape a sh:NodeShape ;
             sh:minInclusive -90 ;
             sh:name "Latitude"@en,
                 "Latitudine"@it ;
-            sh:path geo1:lat ],
+            sh:path geo:lat ],
         [ sh:datatype xsd:decimal ;
             sh:description "WGS84 longitude in decimal degrees, positive east, e.g. 9.2" ;
             sh:maxCount 1 ;
@@ -500,14 +505,29 @@ rfdbs:PlaceShape a sh:NodeShape ;
             sh:minInclusive -180 ;
             sh:name "Longitude"@en,
                 "Longitudine"@it ;
-            sh:path geo1:long ] ;
+            sh:path geo:long ] ;
     sh:targetClass core:Place ;
-    sh:xone ( [ sh:class core:Country ] [ sh:class core:Region ] [ sh:class core:Province ] [ sh:class core:City ] [ sh:class core:District ] [ sh:class core:Street ] [ sh:class core:PhysicalSite ] ) .
+    sh:xone ( [ rdfs:label "Country"@en,
+                    "Stato"@it ;
+                sh:class core:Country ] [ rdfs:label "Region"@en,
+                    "Regione"@it ;
+                sh:class core:Region ] [ rdfs:label "Province"@en,
+                    "Provincia"@it ;
+                sh:class core:Province ] [ rdfs:label "City"@en,
+                    "Città"@it ;
+                sh:class core:City ] [ rdfs:label "District"@en,
+                    "Quartiere"@it ;
+                sh:class core:District ] [ rdfs:label "Street"@en,
+                    "Via"@it ;
+                sh:class core:Street ] [ rdfs:label "Building or site"@en,
+                    "Edificio o sito"@it ;
+                sh:class core:PhysicalSite ] ) .
 
 rfdbs:RoleShape a sh:NodeShape ;
     rdfs:label "Role"@en,
         "Ruolo"@it ;
-    sh:description "A role or function that a person may play in relation to a work, such as composer, librettist, translator, arranger, etc."@en ;
+    sh:class skos:Concept ;
+    sh:description "A role or function that a person may play in relation to a work, such as composer, librettist, translator, arranger, etc. A concept typed core:Role and skos:Concept, in rfdb:RoleTypeScheme."@en ;
     sh:property [ sh:description "A role must have exactly one label" ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -519,7 +539,12 @@ rfdbs:RoleShape a sh:NodeShape ;
             sh:description "Alternate names for the role (e.g., translations)" ;
             sh:name "Alternative names"@en,
                 "Nomi alternativi"@it ;
-            sh:path skos:altLabel ] ;
+            sh:path skos:altLabel ],
+        [ sh:description "The concept scheme of roles; every role is in it" ;
+            sh:hasValue rfdb:RoleTypeScheme ;
+            sh:name "Vocabulary"@en,
+                "Vocabolario"@it ;
+            sh:path skos:inScheme ] ;
     sh:targetClass core:Role .
 
 rfdbs:SourceShape a sh:NodeShape ;
@@ -617,7 +642,7 @@ rfdbs:SourceShape a sh:NodeShape ;
                 "Donatore della copia digitale"@it ;
             sh:nodeKind sh:IRI ;
             sh:path dcterms:contributor ],
-        [ sh:class schema1:DigitalDocument ;
+        [ sh:class schema:DigitalDocument ;
             sh:description "Digitised copies (PDF scans) of this source (Copie digitali). Managed via the file-upload panel, not the generic form." ;
             sh:minCount 0 ;
             sh:name "Digital copies"@en,
@@ -629,7 +654,8 @@ rfdbs:SourceShape a sh:NodeShape ;
 rfdbs:SourceTypeShape a sh:NodeShape ;
     rdfs:label "Source Type"@en,
         "Tipo di fonte"@it ;
-    sh:description "A categorization of source documents, such as 'Libretto a stampa' (printed libretto) or 'Score' (musical score)."@en ;
+    sh:class skos:Concept ;
+    sh:description "A categorization of source documents, such as 'Libretto a stampa' (printed libretto) or 'Score' (musical score). A concept typed core:Type and skos:Concept, in rfdb:DocumentTypeScheme."@en ;
     sh:property [ sh:description "A type must have exactly one canonical label" ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -647,12 +673,18 @@ rfdbs:SourceTypeShape a sh:NodeShape ;
             sh:maxCount 1 ;
             sh:name "Description"@en,
                 "Descrizione"@it ;
-            sh:path rdfs:comment ] ;
+            sh:path rdfs:comment ],
+        [ sh:description "The concept scheme of document types; every source type is in it" ;
+            sh:hasValue rfdb:DocumentTypeScheme ;
+            sh:name "Vocabulary"@en,
+                "Vocabolario"@it ;
+            sh:path skos:inScheme ] ;
     sh:targetClass core:Type .
 
 rfdbs:SubjectShape a sh:NodeShape ;
     rdfs:label "Subject"@en,
         "Soggetto"@it ;
+    sh:class skos:Concept ;
     sh:description "A subject heading: what a work is about, such as a story, a theme, a character, a historical event or a real person. A concept typed source:Subject and skos:Concept, in rfdb:SubjectScheme."@en ;
     sh:property [ sh:description "A subject must have exactly one label" ;
             sh:maxCount 1 ;
@@ -665,7 +697,12 @@ rfdbs:SubjectShape a sh:NodeShape ;
             sh:description "Alternate names for the subject" ;
             sh:name "Alternative names"@en,
                 "Nomi alternativi"@it ;
-            sh:path skos:altLabel ] ;
+            sh:path skos:altLabel ],
+        [ sh:description "The concept scheme of subject headings; every subject is in it" ;
+            sh:hasValue rfdb:SubjectScheme ;
+            sh:name "Vocabulary"@en,
+                "Vocabolario"@it ;
+            sh:path skos:inScheme ] ;
     sh:targetClass source:Subject .
 
 rfdbs:WorkShape a sh:NodeShape ;

@@ -132,6 +132,8 @@ Some records are reference data to browse and select rather than author:
 - **Role** and **Source Type** are typically curated as small controlled sets
   (composer, librettist, translator; libretto, score, …), though the schema does not lock
   them by default.
+- **Role**, **Source Type** and **Subject** records are SKOS concepts, each in its own scheme from `data/vocab.ttl`: `rfdb:RoleTypeScheme`, `rfdb:DocumentTypeScheme` and `rfdb:SubjectScheme`.
+  Their shapes state both, `skos:Concept` as a class and the scheme as a fixed `skos:inScheme`, so a record without them fails validation.
 
 ---
 
