@@ -385,7 +385,7 @@ rfdbs:PerformanceShape a sh:NodeShape ;
             sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
             sh:path dcterms:date ],
         [ sh:class core:Place ;
-            sh:description "Venue of the performance, a core:PhysicalSite falling within its city, e.g., rfdb:Place_P3 (Regio Ducal Teatro, Milano)" ;
+            sh:description "Venue of the performance, a core:PhysicalSite falling within its city, e.g., rfdb:Place_P3 (Teatro Regio Ducale, Milano)" ;
             sh:maxCount 1 ;
             sh:name "Place"@en,
                 "Luogo"@it ;

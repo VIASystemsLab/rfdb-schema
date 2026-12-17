@@ -978,7 +978,7 @@ rfdbs:PerformanceShape
     sh:nodeKind sh:IRI ;
     sh:class core:Place ;
     sh:node rfdbs:PlaceShape ;
-    sh:description "Venue of the performance, a core:PhysicalSite falling within its city, e.g., rfdb:Place_P3 (Regio Ducal Teatro, Milano)" ;
+    sh:description "Venue of the performance, a core:PhysicalSite falling within its city, e.g., rfdb:Place_P3 (Teatro Regio Ducale, Milano)" ;
   ] ;
 
   sh:property [
