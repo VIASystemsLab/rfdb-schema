@@ -7,12 +7,23 @@ on:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    # Everything the runner would otherwise pick for itself is pinned, so a
+    # new image, action, uv or pre-commit cannot change the result unseen.
+    # Python comes from .python-version, and the validators' libraries from
+    # scripts/requirements.txt.
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The inference check reads these ontology snapshots, which are in Git
+      # LFS; fetch only them, not the large Glottolog file.
+      - name: Fetch the ontology snapshots
+        run: git lfs pull --include=".external/lrmoo.ttl,.external/cidoc.ttl,.external/core.ttl,.external/mm.ttl,.external/source.ttl,.external/wgs84_pos.ttl"
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.0.1
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.17"
 
       - name: Run pre-commit hooks
-        run: uvx pre-commit run --all-files
+        run: uvx pre-commit@4.7.0 run --all-files

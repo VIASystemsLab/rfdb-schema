@@ -1,2 +1,2 @@
-rdflib>=7.0
-pyshacl>=0.29
+rdflib==7.6.*
+pyshacl==0.40.*

@@ -27,6 +27,27 @@ declares the matching RDF class. **Payloads must therefore carry explicit `@type
 values** — most importantly [bridge nodes](data-model.md#standalone-entities-vs-helperbridge-nodes), which the schema validates by class (an
 `AgentRole` payload must include `core:AgentRole` in its `@type`). Omitting `@type` can
 silently skip constraints.
+A record carries every class its shape and the links to it require, not only the class its shape targets.
+A donor, a place, and the work an Expression belongs to each take more than one: which classes, and why, is in decisions 3 to 5 of the [data model](data-model.md#intentional-modeling-decisions).
+A bridge node carries only the properties its shape declares: bridge shapes are closed, and any other property fails validation ([why](data-model.md#standalone-entities-vs-helperbridge-nodes)).
+
+---
+
+## Inherited fields
+
+A record's fields are the property shapes of its shape and of every shape that shape names with `sh:node` on the node shape itself, followed transitively.
+An `sh:node` inside a property shape is different: it constrains the linked record, and adds no field.
+`rfdbs:MusicalWorkShape` declares no property of its own: its fields, title included, come from `rfdbs:WorkShape`.
+Build forms and decide whether a shape is a standalone entity from that merged set, not from the shape's own properties alone.
+
+---
+
+## Which schema file to load
+
+Read `schema/schema.ttl` to build forms: the `sh:node` on each link names the form of the linked record.
+Load `schema/schema_no_recursion.ttl` to validate data.
+It gives the same result as `schema/schema.ttl`, needs no recursion depth limit, and reports each error once, on the record that has it.
+Every release ships both; copy them together.
 
 ---
 

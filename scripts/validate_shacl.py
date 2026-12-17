@@ -2,16 +2,24 @@
 """Validate the rfdb SHACL schema and example data.
 
 Three checks:
-1. schema/schema.ttl is well-formed SHACL (meta-SHACL validation).
+1. schema/schema.ttl and schema/schema_no_recursion.ttl are valid SHACL
+   (meta-SHACL validation). Whether the schema follows this repository's
+   own rules is checked by lint_shacl.py, and whether the derived file is
+   current by derive_schema.py --check.
 2. schema/schema.ttl declares its own metadata: exactly one owl:versionInfo
-   on an owl:Ontology node, and one sh:declare per @prefix line with the
+   on an owl:Ontology node, exactly one owl:versionIRI on it, equal to the
+   ontology IRI followed by that version, and one sh:declare per @prefix line with the
    same namespace. @prefix lines are lost on parsing, so they are read from
    the file's text. SPARQL-style PREFIX lines are valid Turtle and count
    too, but the schema uses @prefix, so each one prints a warning.
    Every prefix of every Turtle file under data/ must also be declared
    there with the same namespace, so the map covers the data too.
-3. data/examples/data.ttl conforms to schema/schema.ttl once loaded
-   together with the shared vocabulary in data/vocab.ttl.
+3. data/examples/data.ttl conforms to schema/schema_no_recursion.ttl once
+   loaded together with the shared vocabulary in data/vocab.ttl. The derived
+   file has no recursive sh:node, so validation needs no depth limit, and it
+   gives the same result as schema.ttl (see derive_schema.py). It must also
+   conform under RDFS inference with the ontology snapshots in .external/,
+   which must be fetched from Git LFS for this check.
 
 Run via: uv run --with-requirements scripts/requirements.txt scripts/validate_shacl.py
 """
@@ -21,13 +29,22 @@ import sys
 from pathlib import Path
 
 from pyshacl import validate
-from rdflib import Graph
+from pyshacl.errors import ReportableRuntimeError
+from rdflib import OWL, Graph
 
 ROOT = Path(__file__).resolve().parent.parent
 SCHEMA = ROOT / "schema" / "schema.ttl"
+SCHEMA_NO_RECURSION = ROOT / "schema" / "schema_no_recursion.ttl"
 DATA = ROOT / "data"
 VOCAB = DATA / "vocab.ttl"
 EXAMPLE = DATA / "examples" / "data.ttl"
+# The ontologies whose class hierarchies can change which shapes apply under
+# inference. Glottolog is left out: it lists languages and defines no classes.
+ONTOLOGIES = [
+    ROOT / ".external" / name
+    for name in ("lrmoo.ttl", "cidoc.ttl", "core.ttl", "mm.ttl", "source.ttl", "wgs84_pos.ttl")
+]
+LFS_POINTER = b"version https://git-lfs.github.com/spec/"
 
 PREFIX_LINE = re.compile(r"^[ \t]*@prefix\s+([\w-]*):\s*<([^>]*)>\s*\.", re.MULTILINE)
 SPARQL_PREFIX_LINE = re.compile(r"^[ \t]*PREFIX\s+([\w-]*):\s*<([^>]*)>", re.MULTILINE | re.IGNORECASE)
@@ -41,11 +58,19 @@ def load_graph(*paths: Path) -> Graph:
 
 
 def check_meta_shacl() -> bool:
-    print(f"--- SHACL self-validation ({SCHEMA.relative_to(ROOT)}) ---")
-    shapes_graph = load_graph(SCHEMA)
-    conforms, _, report = validate(shapes_graph, shacl_graph=shapes_graph, meta_shacl=True)
-    print(report)
-    return conforms
+    ok = True
+    for path in (SCHEMA, SCHEMA_NO_RECURSION):
+        print(f"--- SHACL self-validation ({path.relative_to(ROOT)}) ---")
+        shapes_graph = load_graph(path)
+        # pyshacl raises, rather than returning a report, when the shapes
+        # graph itself fails meta-SHACL; its message holds the report.
+        try:
+            conforms, _, report = validate(shapes_graph, shacl_graph=shapes_graph, meta_shacl=True)
+        except ReportableRuntimeError as exc:
+            conforms, report = False, str(exc)
+        print(report)
+        ok = ok and conforms
+    return ok
 
 
 def check_schema_metadata() -> bool:
@@ -60,11 +85,18 @@ def check_schema_metadata() -> bool:
 
     versions = list(graph.query(
         "PREFIX owl: <http://www.w3.org/2002/07/owl#> "
-        "SELECT ?v WHERE { ?o a owl:Ontology ; owl:versionInfo ?v }"
+        "SELECT ?o ?v WHERE { ?o a owl:Ontology ; owl:versionInfo ?v }"
     ))
     if len(versions) != 1:
         print(f"Expected exactly one owl:versionInfo on an owl:Ontology node, found {len(versions)}")
         ok = False
+    else:
+        ontology, version = versions[0]
+        version_iris = [str(i) for i in graph.objects(ontology, OWL.versionIRI)]
+        expected_iri = f"{ontology}{version}"
+        if version_iris != [expected_iri]:
+            print(f"Expected exactly one owl:versionIRI <{expected_iri}> on <{ontology}>, found {version_iris}")
+            ok = False
 
     declared = [
         (str(p), str(ns))
@@ -97,7 +129,7 @@ def check_schema_metadata() -> bool:
 
     if ok:
         print(
-            f"OK: version {versions[0][0]}, {len(declared)} prefixes declared, "
+            f"OK: version {versions[0][1]}, {len(declared)} prefixes declared, "
             f"covering {len(data_files)} data files"
         )
     return ok
@@ -108,12 +140,30 @@ def check_example_data() -> bool:
         print(f"--- Skipping example data check: {EXAMPLE} not found ---")
         return True
 
-    print(f"--- Example data conformance ({VOCAB.relative_to(ROOT)} + {EXAMPLE.relative_to(ROOT)}) ---")
+    print(
+        f"--- Example data conformance ({VOCAB.relative_to(ROOT)} + {EXAMPLE.relative_to(ROOT)}"
+        f" against {SCHEMA_NO_RECURSION.relative_to(ROOT)}) ---"
+    )
     data_graph = load_graph(VOCAB, EXAMPLE)
-    shacl_graph = load_graph(SCHEMA)
+    shacl_graph = load_graph(SCHEMA_NO_RECURSION)
     conforms, _, report = validate(data_graph, shacl_graph=shacl_graph)
     print(report)
-    return conforms
+
+    # Consumers may validate with RDFS inference over the ontologies the
+    # schema uses. Inferred classes can bring records under shapes never
+    # meant for them, so the data must conform that way too.
+    names = ", ".join(path.name for path in ONTOLOGIES)
+    print(f"--- Example data conformance under RDFS inference with {names} ---")
+    pointers = [path for path in ONTOLOGIES if path.read_bytes().startswith(LFS_POINTER)]
+    if pointers:
+        print("These ontology snapshots are Git LFS pointers, not content. Fetch them with:")
+        print('git lfs pull --include="' + ",".join(str(p.relative_to(ROOT)) for p in ONTOLOGIES) + '"')
+        return False
+    inferred_conforms, _, inferred_report = validate(
+        data_graph, shacl_graph=shacl_graph, ont_graph=load_graph(*ONTOLOGIES), inference="rdfs"
+    )
+    print(inferred_report)
+    return conforms and inferred_conforms
 
 
 def main() -> int:
