@@ -17,7 +17,9 @@ Three checks:
 3. data/examples/data.ttl conforms to schema/schema_no_recursion.ttl once
    loaded together with the shared vocabulary in data/vocab.ttl. The derived
    file has no recursive sh:node, so validation needs no depth limit, and it
-   gives the same result as schema.ttl (see derive_schema.py).
+   gives the same result as schema.ttl (see derive_schema.py). It must also
+   conform under RDFS inference with the ontology snapshots in .external/,
+   which must be fetched from Git LFS for this check.
 
 Run via: uv run --with-requirements scripts/requirements.txt scripts/validate_shacl.py
 """
@@ -36,6 +38,13 @@ SCHEMA_NO_RECURSION = ROOT / "schema" / "schema_no_recursion.ttl"
 DATA = ROOT / "data"
 VOCAB = DATA / "vocab.ttl"
 EXAMPLE = DATA / "examples" / "data.ttl"
+# The ontologies whose class hierarchies can change which shapes apply under
+# inference. Glottolog is left out: it lists languages and defines no classes.
+ONTOLOGIES = [
+    ROOT / ".external" / name
+    for name in ("lrmoo.ttl", "cidoc.ttl", "core.ttl", "mm.ttl", "source.ttl", "wgs84_pos.ttl")
+]
+LFS_POINTER = b"version https://git-lfs.github.com/spec/"
 
 PREFIX_LINE = re.compile(r"^[ \t]*@prefix\s+([\w-]*):\s*<([^>]*)>\s*\.", re.MULTILINE)
 SPARQL_PREFIX_LINE = re.compile(r"^[ \t]*PREFIX\s+([\w-]*):\s*<([^>]*)>", re.MULTILINE | re.IGNORECASE)
@@ -139,7 +148,22 @@ def check_example_data() -> bool:
     shacl_graph = load_graph(SCHEMA_NO_RECURSION)
     conforms, _, report = validate(data_graph, shacl_graph=shacl_graph)
     print(report)
-    return conforms
+
+    # Consumers may validate with RDFS inference over the ontologies the
+    # schema uses. Inferred classes can bring records under shapes never
+    # meant for them, so the data must conform that way too.
+    names = ", ".join(path.name for path in ONTOLOGIES)
+    print(f"--- Example data conformance under RDFS inference with {names} ---")
+    pointers = [path for path in ONTOLOGIES if path.read_bytes().startswith(LFS_POINTER)]
+    if pointers:
+        print("These ontology snapshots are Git LFS pointers, not content. Fetch them with:")
+        print('git lfs pull --include="' + ",".join(str(p.relative_to(ROOT)) for p in ONTOLOGIES) + '"')
+        return False
+    inferred_conforms, _, inferred_report = validate(
+        data_graph, shacl_graph=shacl_graph, ont_graph=load_graph(*ONTOLOGIES), inference="rdfs"
+    )
+    print(inferred_report)
+    return conforms and inferred_conforms
 
 
 def main() -> int:

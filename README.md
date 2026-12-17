@@ -36,7 +36,7 @@ The schema includes these primary record types:
 - `rfdbs:RoleShape`: role, targeting `core:Role`
 - `rfdbs:AgentRoleShape`: agent-role assignment, targeting `core:AgentRole`
 - `rfdbs:PlaceShape`: place, targeting `core:Place`
-- `rfdbs:SubjectShape`: subject, targeting `cidoc:E89_Propositional_Object`
+- `rfdbs:SubjectShape`: subject heading, targeting `source:Subject`, in the `rfdb:SubjectScheme` of `data/vocab.ttl`
 - `rfdbs:SourceTypeShape`: source type, targeting `core:Type`
 - `rfdbs:HoldingOrganizationShape`: holding organization, targeting `core:Organization`
 - `rfdbs:DonorShape`: donor of a source's digital copy, targeting `foaf:Agent`
@@ -62,7 +62,14 @@ Shapes with a `sh:property` on `rdfs:label`, their own or inherited, are standal
 | `.external/glottolog_language.ttl` | [Glottolog](https://glottolog.org/) language vocabulary |
 | `.external/wgs84_pos.ttl` | [W3C Basic Geo (WGS84 lat/long)](https://www.w3.org/2003/01/geo/), converted to Turtle from the RDF/XML the namespace serves |
 
-These are stored via [Git LFS](https://git-lfs.com/) — `glottolog_language.ttl` alone is tens of megabytes. [git-lfs](https://git-lfs.com/) must be installed for `git clone`/`git pull` to fetch the actual content; without it you get small LFS pointer files instead. They are excluded from pre-commit/CI validation (see `.pre-commit-config.yaml`'s top-level `exclude`) and are not required to consume or validate against `schema/schema.ttl` — the canonical, up-to-date version of each vocabulary is at the linked URL above.
+These are stored via [Git LFS](https://git-lfs.com/) — `glottolog_language.ttl` alone is tens of megabytes. [git-lfs](https://git-lfs.com/) must be installed for `git clone`/`git pull` to fetch the actual content; without it you get small LFS pointer files instead. They are not themselves validated (see `.pre-commit-config.yaml`'s top-level `exclude`) and are not required to consume `schema/schema.ttl`.
+The canonical, up-to-date version of each vocabulary is at the linked URL above.
+
+The validator reads all of them except Glottolog, to check the example data under RDFS inference, so fetch those before running the checks:
+
+```sh
+git lfs pull --include=".external/lrmoo.ttl,.external/cidoc.ttl,.external/core.ttl,.external/mm.ttl,.external/source.ttl,.external/wgs84_pos.ttl"
+```
 
 ## Versioning
 
@@ -109,7 +116,7 @@ Changes are validated with [pre-commit](https://pre-commit.com/) via [uv](https:
 - Turtle syntax for every `.ttl` file (`scripts/validate_ttl.py`).
 - The schema's own well-formedness rules, W1 to W7 (`scripts/lint_shacl.py`, whose docstring lists them).
 - That `schema/schema_no_recursion.ttl` matches `schema/schema.ttl` (`scripts/derive_schema.py --check`).
-- SHACL self-consistency of both schema files, the schema's version and prefix map, and conformance of `data/examples/data.ttl`, loaded together with `data/vocab.ttl`, against `schema/schema_no_recursion.ttl` (`scripts/validate_shacl.py`).
+- SHACL self-consistency of both schema files, the schema's version and prefix map, and conformance of `data/examples/data.ttl`, loaded together with `data/vocab.ttl`, against `schema/schema_no_recursion.ttl`, without inference and under RDFS inference with the ontology snapshots (`scripts/validate_shacl.py`).
 
 The same checks run in CI on every push to `main` and every pull request (`.github/workflows/ci.yml`).
 
