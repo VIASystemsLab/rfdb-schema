@@ -26,8 +26,9 @@ column is the durable contract, not an exhaustive property list.
 |---|---|---|
 | `rfdb:` / `rfdbs:` | rfdb local namespaces | `rfdb:` for instance data IRIs, `rfdbs:` for SHACL shapes. The schema defines **no custom predicates** — all properties are reused from the vocabularies below. |
 | `lrmoo:` | [LRMoo](https://cidoc-crm.org/lrmoo/) | The WEMI spine: Work / Expression / Manifestation / Item classes and the links between levels (embodies, exemplifies), plus Performance. |
-| `cidoc:` | [CIDOC CRM](https://cidoc-crm.org/) | Cultural-heritage relations LRMoo does not cover: subjects, ownership/custody, the Work↔Expression component link, and performance-to-manifestation evidence. |
-| `core:` | [Polifonia Core](https://github.com/polifonia-project/core-ontology) | People, roles, places, organizations, source/document types, and the Agent-Role bridge that binds an agent to a role. |
+| `cidoc:` | [CIDOC CRM](https://cidoc-crm.org/) | Cultural-heritage relations LRMoo does not cover: subjects, ownership/custody, the Work↔Expression component link, performance-to-manifestation evidence, and a place falling within a larger one (`P89_falls_within`). |
+| `core:` | [Polifonia Core](https://github.com/polifonia-project/core-ontology) | People, roles, places and their level (Country, Region, Province, City, District, Street, PhysicalSite), organizations, source/document types, and the Agent-Role bridge that binds an agent to a role. |
+| `geo:` | [W3C WGS84 Geo](https://www.w3.org/2003/01/geo/) | Place coordinates (`geo:lat`, `geo:long`) in decimal degrees. |
 | `mm:` | [Polifonia Music Meta](https://github.com/polifonia-project/music-meta-ontology) | The music-domain typing of a Musical Work (`mm:MusicEntity`). |
 | `source:` | [Polifonia Source](https://github.com/polifonia-project/source-ontology) | The Source/Item as a physical or documentary copy held by an institution. |
 | `dcterms:` | [Dublin Core Terms](https://www.dublincore.org/specifications/dublin-core/dcmi-terms/) | Dates, language references, identifiers (shelfmarks), the Language controlled-vocabulary class, and the digital-copy donor link (`dcterms:contributor`). |

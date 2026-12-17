@@ -28,6 +28,7 @@ values** — most importantly [bridge nodes](data-model.md#standalone-entities-v
 `AgentRole` payload must include `core:AgentRole` in its `@type`). Omitting `@type` can
 silently skip constraints.
 A linked record carries every class the link states: a donor is `foaf:Agent` and `foaf:Person` or `foaf:Organization`, and the work an Expression belongs to is `lrmoo:F1_Work` and `mm:MusicEntity`.
+A place carries `core:Place` and its level, one of `core:Country`, `core:Region`, `core:Province`, `core:City`, `core:District`, `core:Street` or `core:PhysicalSite`; a venue is a `core:PhysicalSite`.
 
 ---
 

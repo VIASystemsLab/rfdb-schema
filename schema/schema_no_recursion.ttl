@@ -4,6 +4,7 @@
 @prefix core: <https://w3id.org/polifonia/ontology/core/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix geo1: <http://www.w3.org/2003/01/geo/wgs84_pos#> .
 @prefix lrmoo: <http://iflastandards.info/ns/lrm/lrmoo/> .
 @prefix mm: <https://w3id.org/polifonia/ontology/music-meta/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
@@ -167,7 +168,6 @@ rfdbs:DonorShape a sh:NodeShape ;
     rdfs:label "Donor"@en,
         "Donatore"@it ;
     sh:description "A person or institution that donated or provided the digital copy of a source, linked from the source with dcterms:contributor. Kept structurally separate from core:Person and core:Organization." ;
-    sh:or ( [ sh:class foaf:Person ] [ sh:class foaf:Organization ] ) ;
     sh:property [ sh:description "Donor's short name (person or organization)" ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -182,13 +182,20 @@ rfdbs:DonorShape a sh:NodeShape ;
                 "Nome completo"@it ;
             sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
             sh:path foaf:name ] ;
-    sh:targetClass foaf:Agent .
+    sh:targetClass foaf:Agent ;
+    sh:xone ( [ sh:class foaf:Person ] [ sh:class foaf:Organization ] ) .
 
 rfdbs:ExpressionShape a sh:NodeShape ;
     rdfs:label "Expression"@en,
         "Espressione"@it ;
     sh:description "An Expression is a specific intellectual realization of a MusicalWork. For example, a Libretto is an Expression of an Opera (MusicalWork)."@en ;
-    sh:property [ sh:description "An expression must have exactly one label" ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:description "Optional free-text note for the expression" ;
+            sh:maxCount 1 ;
+            sh:name "Note"@en,
+                "Nota"@it ;
+            sh:path rdfs:comment ],
+        [ sh:description "An expression must have exactly one label" ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
             sh:name "Title"@en,
@@ -235,13 +242,7 @@ rfdbs:ExpressionShape a sh:NodeShape ;
             sh:name "VIAF ID"@en,
                 "Identificativo VIAF"@it ;
             sh:path wdt:P214 ;
-            sh:pattern "^[1-9]([0-9]{1,8}|[0-9]{18,21})$" ],
-        [ sh:datatype xsd:string ;
-            sh:description "Optional free-text note for the expression" ;
-            sh:maxCount 1 ;
-            sh:name "Note"@en,
-                "Nota"@it ;
-            sh:path rdfs:comment ] ;
+            sh:pattern "^[1-9]([0-9]{1,8}|[0-9]{18,21})$" ] ;
     sh:targetClass lrmoo:F2_Expression .
 
 rfdbs:HoldingOrganizationShape a sh:NodeShape ;
@@ -384,7 +385,7 @@ rfdbs:PerformanceShape a sh:NodeShape ;
             sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
             sh:path dcterms:date ],
         [ sh:class core:Place ;
-            sh:description "Venue of the performance, e.g., rfdb:RegioDucalTeatroMilano" ;
+            sh:description "Venue of the performance, a core:PhysicalSite falling within its city, e.g., rfdb:Place_P3 (Regio Ducal Teatro, Milano)" ;
             sh:maxCount 1 ;
             sh:name "Place"@en,
                 "Luogo"@it ;
@@ -476,8 +477,32 @@ rfdbs:PlaceShape a sh:NodeShape ;
             sh:name "External identifiers"@en,
                 "Identificativi esterni"@it ;
             sh:nodeKind sh:IRI ;
-            sh:path owl:sameAs ] ;
-    sh:targetClass core:Place .
+            sh:path owl:sameAs ],
+        [ sh:class core:Place ;
+            sh:description "The larger place this place lies within, e.g. a venue within its city" ;
+            sh:maxCount 1 ;
+            sh:name "Falls within"@en,
+                "Si trova in"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path cidoc:P89_falls_within ],
+        [ sh:datatype xsd:decimal ;
+            sh:description "WGS84 latitude in decimal degrees, positive north, e.g. 45.5" ;
+            sh:maxCount 1 ;
+            sh:maxInclusive 90 ;
+            sh:minInclusive -90 ;
+            sh:name "Latitude"@en,
+                "Latitudine"@it ;
+            sh:path geo1:lat ],
+        [ sh:datatype xsd:decimal ;
+            sh:description "WGS84 longitude in decimal degrees, positive east, e.g. 9.2" ;
+            sh:maxCount 1 ;
+            sh:maxInclusive 180 ;
+            sh:minInclusive -180 ;
+            sh:name "Longitude"@en,
+                "Longitudine"@it ;
+            sh:path geo1:long ] ;
+    sh:targetClass core:Place ;
+    sh:xone ( [ sh:class core:Country ] [ sh:class core:Region ] [ sh:class core:Province ] [ sh:class core:City ] [ sh:class core:District ] [ sh:class core:Street ] [ sh:class core:PhysicalSite ] ) .
 
 rfdbs:RoleShape a sh:NodeShape ;
     rdfs:label "Role"@en,
@@ -502,7 +527,15 @@ rfdbs:SourceShape a sh:NodeShape ;
         "Fonte"@it ;
     sh:class lrmoo:F5_Item ;
     sh:description "A particular physical copy of a document, such as a specific printed edition of a libretto, held by a library or archive. Items exemplify Manifestations."@en ;
-    sh:property [ sh:datatype rdf:langString ;
+    sh:property [ sh:description "An item must have exactly one label (Titolo)" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Title"@en,
+                "Titolo"@it ;
+            sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+            sh:path rdfs:label ;
+            sh:uniqueLang true ],
+        [ sh:datatype rdf:langString ;
             sh:description "Alternate names for the item" ;
             sh:name "Alternative titles"@en,
                 "Titoli alternativi"@it ;
@@ -520,7 +553,7 @@ rfdbs:SourceShape a sh:NodeShape ;
             sh:nodeKind sh:IRI ;
             sh:path dcterms:language ],
         [ sh:class core:Place ;
-            sh:description "Place of publication (Luogo), e.g., rfdb:SanPietroburgo" ;
+            sh:description "Place of publication as the imprint gives it, usually a core:City, e.g., rfdb:Place_P2 (Milano) for a libretto printed \"IN MILANO\"" ;
             sh:maxCount 1 ;
             sh:minCount 0 ;
             sh:name "Place of publication"@en,
@@ -590,15 +623,7 @@ rfdbs:SourceShape a sh:NodeShape ;
             sh:name "Digital copies"@en,
                 "Copie digitali"@it ;
             sh:nodeKind sh:IRI ;
-            sh:path cidoc:P138i_has_representation ],
-        [ sh:description "An item must have exactly one label (Titolo)" ;
-            sh:maxCount 1 ;
-            sh:minCount 1 ;
-            sh:name "Title"@en,
-                "Titolo"@it ;
-            sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
-            sh:path rdfs:label ;
-            sh:uniqueLang true ] ;
+            sh:path cidoc:P138i_has_representation ] ;
     sh:targetClass source:Source .
 
 rfdbs:SourceTypeShape a sh:NodeShape ;

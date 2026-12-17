@@ -97,6 +97,20 @@ rfdbs:PlaceShape
   sh:targetClass core:Place ;
   rdfs:label "Place"@en, "Luogo"@it ;
   sh:description "A geographic location or place, which may be associated with various resources such as publication locations or organization locations."@en ;
+  # A place is typed core:Place plus exactly one level, one of the Polifonia
+  # Core classes below, e.g. `a core:Place, core:City`; a venue is a
+  # core:PhysicalSite. core:Place stays explicit because the form picker
+  # matches the class exactly. None of the levels is a subclass of another,
+  # so RDFS inference never adds a second one.
+  sh:xone (
+    [ sh:class core:Country ]
+    [ sh:class core:Region ]
+    [ sh:class core:Province ]
+    [ sh:class core:City ]
+    [ sh:class core:District ]
+    [ sh:class core:Street ]
+    [ sh:class core:PhysicalSite ]
+  ) ;
   sh:property [
     sh:path rdfs:label ;
     sh:name "Name"@en, "Nome"@it ;
@@ -120,6 +134,35 @@ rfdbs:PlaceShape
     sh:minCount 0 ;
     sh:nodeKind sh:IRI ;
     sh:description "External identifier for the place (use to link to Wikidata)" ;
+  ] ;
+  sh:property [
+    sh:path cidoc:P89_falls_within ;
+    sh:name "Falls within"@en, "Si trova in"@it ;
+    sh:maxCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:class core:Place ;
+    sh:node rfdbs:PlaceShape ;
+    sh:description "The larger place this place lies within, e.g. a venue within its city" ;
+  ] ;
+  # TODO: say where coordinates should come from (GeoNames, OpenStreetMap,
+  # Wikidata), in which format, and how the form hints at it.
+  sh:property [
+    sh:path geo:lat ;
+    sh:name "Latitude"@en, "Latitudine"@it ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:decimal ;
+    sh:minInclusive -90 ;
+    sh:maxInclusive 90 ;
+    sh:description "WGS84 latitude in decimal degrees, positive north, e.g. 45.5" ;
+  ] ;
+  sh:property [
+    sh:path geo:long ;
+    sh:name "Longitude"@en, "Longitudine"@it ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:decimal ;
+    sh:minInclusive -180 ;
+    sh:maxInclusive 180 ;
+    sh:description "WGS84 longitude in decimal degrees, positive east, e.g. 9.2" ;
   ] .
 
 # ================================
@@ -476,7 +519,7 @@ rfdbs:SourceShape
     sh:nodeKind sh:IRI ;
     sh:class core:Place ;
     sh:node rfdbs:PlaceShape ;
-    sh:description "Place of publication (Luogo), e.g., rfdb:SanPietroburgo" ;
+    sh:description "Place of publication as the imprint gives it, usually a core:City, e.g., rfdb:Place_P2 (Milano) for a libretto printed \"IN MILANO\"" ;
   ] ;
 
   sh:property [
@@ -856,7 +899,7 @@ a sh:NodeShape ;
 rdfs:label "Donor"@en, "Donatore"@it ;
 sh:targetClass foaf:Agent ;
 sh:description "A person or institution that donated or provided the digital copy of a source, linked from the source with dcterms:contributor. Kept structurally separate from core:Person and core:Organization." ;
-sh:or (
+sh:xone (
   [ sh:class foaf:Person ]
   [ sh:class foaf:Organization ]
 ) ;
@@ -935,7 +978,7 @@ rfdbs:PerformanceShape
     sh:nodeKind sh:IRI ;
     sh:class core:Place ;
     sh:node rfdbs:PlaceShape ;
-    sh:description "Venue of the performance, e.g., rfdb:RegioDucalTeatroMilano" ;
+    sh:description "Venue of the performance, a core:PhysicalSite falling within its city, e.g., rfdb:Place_P3 (Regio Ducal Teatro, Milano)" ;
   ] ;
 
   sh:property [
