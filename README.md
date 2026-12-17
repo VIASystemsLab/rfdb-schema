@@ -60,6 +60,7 @@ Shapes with a `sh:property` on `rdfs:label`, their own or inherited, are standal
 | `.external/mm.ttl` | [Polifonia Music Meta](https://github.com/polifonia-project/music-meta-ontology) |
 | `.external/source.ttl` | [Polifonia Source](https://github.com/polifonia-project/source-ontology) |
 | `.external/glottolog_language.ttl` | [Glottolog](https://glottolog.org/) language vocabulary |
+| `.external/wgs84_pos.ttl` | [W3C Basic Geo (WGS84 lat/long)](https://www.w3.org/2003/01/geo/), converted to Turtle from the RDF/XML the namespace serves |
 
 These are stored via [Git LFS](https://git-lfs.com/) — `glottolog_language.ttl` alone is tens of megabytes. [git-lfs](https://git-lfs.com/) must be installed for `git clone`/`git pull` to fetch the actual content; without it you get small LFS pointer files instead. They are excluded from pre-commit/CI validation (see `.pre-commit-config.yaml`'s top-level `exclude`) and are not required to consume or validate against `schema/schema.ttl` — the canonical, up-to-date version of each vocabulary is at the linked URL above.
 
