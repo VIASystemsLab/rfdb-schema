@@ -28,6 +28,8 @@ Added:
 Other:
 
 - The validators run on pinned versions: Python 3.15 (`.python-version`), pyshacl 0.40 and rdflib 7.6.
+- CI and the release workflow pin the runner image (`ubuntu-26.04`), the checkout and setup-uv actions by commit, uv 0.13.17 and pre-commit 4.7.0.
+- `.external/wgs84_pos.ttl`: a reference snapshot of W3C Basic Geo, the vocabulary of `geo:lat` and `geo:long`.
 - Example data: the Braidense's RISM siglum is corrected from I-Bc to I-Mb. The 1734 Milan performance points at the Teatro Regio Ducale (`wd:Q3277167`), within Milano. Places carry coordinates and levels.
 
 ## [2.2.2] - 2026-10-17
