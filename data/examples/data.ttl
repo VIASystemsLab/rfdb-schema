@@ -103,7 +103,7 @@ rfdb:HO_1 a core:Organization ;
 rfdb:HO_2 a core:Organization ;
     rdfs:label "Biblioteca Nazionale Braidense"@it ;
     core:hasPlace rfdb:Place_P2 ;
-    skos:altLabel "I-Bc"@it .
+    skos:altLabel "I-Mb"@en .
 
 rfdb:Libretto a core:Type ;
     rdfs:label "Libretto"@en .
