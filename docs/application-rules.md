@@ -27,8 +27,9 @@ declares the matching RDF class. **Payloads must therefore carry explicit `@type
 values** — most importantly [bridge nodes](data-model.md#standalone-entities-vs-helperbridge-nodes), which the schema validates by class (an
 `AgentRole` payload must include `core:AgentRole` in its `@type`). Omitting `@type` can
 silently skip constraints.
-A linked record carries every class the link states: a donor is `foaf:Agent` and `foaf:Person` or `foaf:Organization`, and the work an Expression belongs to is `lrmoo:F1_Work` and `mm:MusicEntity`.
-A place carries `core:Place` and its level, one of `core:Country`, `core:Region`, `core:Province`, `core:City`, `core:District`, `core:Street` or `core:PhysicalSite`; a venue is a `core:PhysicalSite`.
+A record carries every class its shape and the links to it require, not only the class its shape targets.
+A donor, a place, and the work an Expression belongs to each take more than one: which classes, and why, is in decisions 3 to 5 of the [data model](data-model.md#intentional-modeling-decisions).
+A bridge node carries only the properties its shape declares: bridge shapes are closed, and any other property fails validation ([why](data-model.md#standalone-entities-vs-helperbridge-nodes)).
 
 ---
 
