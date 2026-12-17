@@ -21,8 +21,8 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 rfdbs: a owl:Ontology ;
-    owl:versionIRI rfdbs:3.0.0 ;
-    owl:versionInfo "3.0.0" ;
+    owl:versionIRI rfdbs:3.1.0 ;
+    owl:versionInfo "3.1.0" ;
     sh:declare [ sh:namespace "http://www.cidoc-crm.org/cidoc-crm/"^^xsd:anyURI ;
             sh:prefix "cidoc" ],
         [ sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ;

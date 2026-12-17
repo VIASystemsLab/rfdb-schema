@@ -3,6 +3,27 @@
 All notable changes to this repository are documented here.
 Versioning follows [SemVer](https://semver.org/): MAJOR for breaking schema changes, MINOR for backward-compatible additions, PATCH for non-breaking corrections.
 
+## [3.1.0] - 2026-12-17
+
+MINOR, by the owner's decision: new labels and stated constraints. One constraint is stricter, so some data valid under 3.0.0 fails, as noted below.
+
+Changed:
+
+- `rfdbs:SubjectShape`, `rfdbs:RoleShape` and `rfdbs:SourceTypeShape` state what their records already were by the model: `sh:class skos:Concept`, and a fixed `skos:inScheme` (`sh:hasValue`) of `rfdb:SubjectScheme`, `rfdb:RoleTypeScheme` and `rfdb:DocumentTypeScheme`. A subject, role or source type without `skos:Concept` or its scheme passed under 3.0.0 and now fails. The roles and document types in `data/vocab.ttl` already carry both.
+
+Added:
+
+- Each branch of a type choice carries an English and Italian `rdfs:label`, the label a form shows for that alternative: the seven place levels on `rfdbs:PlaceShape`, Person and Organization on `rfdbs:DonorShape`. `scripts/lint_shacl.py` rule W7 warns when one is missing.
+- `docs/application-rules.md` says which SHACL features a form writes as triples besides the user's values (node-level `sh:class`, type choices, `sh:hasValue`), and where a type choice's labels come from.
+
+Fixed:
+
+- `schema/schema_no_recursion.ttl` declares `geo:` and `schema:` instead of `geo1:` and `schema1:`, the same prefix names as `schema/schema.ttl`. The namespaces were always the same, so validation is unaffected. `scripts/validate_shacl.py` checks the derived file's prefixes against `sh:declare`.
+
+Other:
+
+- Example data: the role `rfdb:Cantante` carries `skos:Concept` and its scheme; the copy of `rfdb:Libretto` that `data/vocab.ttl` already defines is removed.
+
 ## [3.0.0] - 2026-12-17
 
 MAJOR: renamed shape IRIs, inherited fields, and stricter constraints that some data valid under 2.2.2 fails.
