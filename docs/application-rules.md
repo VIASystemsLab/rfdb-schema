@@ -33,6 +33,41 @@ A bridge node carries only the properties its shape declares: bridge shapes are 
 
 ---
 
+## What a form writes beyond the fields
+
+A form built from the shapes alone writes a complete record when it turns these SHACL features into triples, besides the values the user enters:
+
+- **`sh:targetClass`** on the node shape: the record's class.
+- **`sh:class`** on the node shape itself, not in a property shape: an additional class the record always carries.
+  `rfdbs:SubjectShape`, `rfdbs:RoleShape` and `rfdbs:SourceTypeShape` state `skos:Concept`; `rfdbs:MusicalWorkShape` states `lrmoo:F1_Work`.
+- **A type choice** (next section): the class the user picks.
+- **`sh:hasValue`** in a property shape: a fixed value.
+  The form writes it on every record of the shape, shows it read-only, and never offers it for editing.
+  `skos:inScheme` on subjects, roles and source types is one: a subject is always in `rfdb:SubjectScheme`.
+  So are `rdf:type core:AgentRole` on an Agent Role and the `application/pdf` format of a Digital Copy.
+
+All of them are constraints, so validation enforces what the form writes, and a record missing any of them fails.
+The schema states them as constraints rather than as hints that do not validate, such as `sh:defaultValue`: a hint can drift from the data unnoticed, and `sh:defaultValue` means a value the user may change, not one always written.
+Documentation alone would leave every consumer to encode the rule by hand.
+
+---
+
+## Type choices
+
+A type choice is an `sh:xone` or `sh:or` on a node shape itself, not in a property shape, whose every branch states exactly one `sh:class`.
+A branch may also carry annotations, such as its label; they do not change what the branch is.
+`rfdbs:PlaceShape` offers a place's level this way, and `rfdbs:DonorShape` Person or Organization.
+
+- Offer it as a required choice: one class for `sh:xone`, one or more for `sh:or`.
+- Write the chosen class beside the record's other classes.
+- Label each alternative from its branch's `rdfs:label` in the interface language, for example `[ sh:class core:City ; rdfs:label "City"@en, "Città"@it ]`.
+  Without a label in that language, show the English one; without any, show the class's prefixed name, such as `core:City`.
+
+The labels sit on the branches, not on the classes, because the classes belong to other vocabularies.
+Labels stated here about `core:City` would add to the ontology's own whenever both are loaded, and the ontologies are no substitute: Polifonia Core labels its classes in English only, and none of them is loaded with the schema.
+
+---
+
 ## Inherited fields
 
 A record's fields are the property shapes of its shape and of every shape that shape names with `sh:node` on the node shape itself, followed transitively.
