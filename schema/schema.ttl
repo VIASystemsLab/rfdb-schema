@@ -49,8 +49,8 @@
 # is the ontology IRI followed by that version.
 rfdbs:
   a owl:Ontology ;
-  owl:versionInfo "2.2.2" ;
-  owl:versionIRI <https://rosfeatr.eu/rdf/schema/2.2.2> ;
+  owl:versionInfo "3.0.0" ;
+  owl:versionIRI <https://rosfeatr.eu/rdf/schema/3.0.0> ;
   sh:declare
     [ sh:prefix "cidoc" ; sh:namespace "http://www.cidoc-crm.org/cidoc-crm/"^^xsd:anyURI ] ,
     [ sh:prefix "core" ; sh:namespace "https://w3id.org/polifonia/ontology/core/"^^xsd:anyURI ] ,
