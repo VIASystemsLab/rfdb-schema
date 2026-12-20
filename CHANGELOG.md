@@ -3,6 +3,25 @@
 All notable changes to this repository are documented here.
 Versioning follows [SemVer](https://semver.org/): MAJOR for breaking schema changes, MINOR for backward-compatible additions, PATCH for non-breaking corrections.
 
+## [3.1.1] - 2026-12-20
+
+PATCH: wording, labels and documentation. Data valid under 3.1.0 still validates.
+
+Changed:
+
+- Every `sh:description` is form help text in English and Italian (`@en`, `@it`), as `sh:name` already was. Each says what to enter, with examples from the example data: which part of a VIAF or RISM page address to type, the Wikidata entity IRI rather than the wiki page address, the accepted date forms, and which field a value goes in instead. Notes for modellers, such as LRMoo and CIDOC CRM codes, move to `rdfs:comment` on the same shape.
+- Every concept in `data/vocab.ttl` has its English name as `rdfs:label` and its Italian name as `skos:altLabel` tagged `@it`. Roles and two document types had them the other way round. An application that shows `rdfs:label` now gets English names, and should use `skos:altLabel` `@it` for Italian.
+- `docs/application-rules.md` states both conventions, and that `rdfs:comment` on a shape is not help text.
+
+Fixed:
+
+- Descriptions that contradicted the shapes or the example data: a performance place may be the city when the venue is unknown; the organization VIAF example was a person's number; the download URL is a full address, not a backend-relative path.
+
+Other:
+
+- Example data: the role `rfdb:Cantante` follows the same label convention.
+- `docs/external-identifiers.md` explains where a RISM source ID goes.
+
 ## [3.1.0] - 2026-12-17
 
 MINOR, by the owner's decision: new labels and stated constraints. One constraint is stricter, so some data valid under 3.0.0 fails, as noted below.
