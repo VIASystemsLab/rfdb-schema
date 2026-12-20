@@ -128,3 +128,6 @@ readability or RDF precision:
 
 Each property shape carries its field's user-facing label as `sh:name`, in English and
 Italian (e.g. "RISM ID" for `wdt:P5504`). Label form fields from it, not from the predicate.
+Its help text is `sh:description`, also in English and Italian: pick it as for branch labels above.
+The `rdfs:comment` on a shape is a note for modellers, not help text.
+A vocabulary concept, such as a role or a document type, has its English name as `rdfs:label` and its Italian name as `skos:altLabel` tagged `@it`: pick the name as for branch labels above.

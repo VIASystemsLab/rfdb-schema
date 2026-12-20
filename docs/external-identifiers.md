@@ -37,6 +37,22 @@ Organization and Manifestation. An exemplar corresponds to a Source; its IRI goe
 Source's `rdfs:seeAlso`, because Wikidata's RISM ID does not cover exemplars. That is the
 only kind of RISM link a Source accepts.
 
+To record a RISM source ID, record the Manifestation it describes, and link each Source to it with `lrmoo:R7_exemplifies`.
+This holds for a manuscript too: in LRMoo a manuscript is a Manifestation, with a single Source.
+The link is optional on a Source, but a Source without a Manifestation has no place for the RISM source ID.
+
+Do not confuse the two, although both contain the same `sources/` number:
+
+| | RISM source ID | RISM exemplar (holding) |
+|---|---|---|
+| What it is | the RISM record of the print or manuscript | one copy of it in one library |
+| Form | the ID as text, e.g. `"sources/990052516"` | a full IRI, e.g. `<https://rism.online/sources/990052516/holdings/204680>` |
+| Record | Manifestation | Source |
+| Property | `wdt:P5504` | `rdfs:seeAlso` |
+
+Validation catches the usual mix-ups: `wdt:P5504` on a Manifestation accepts only the text `sources/<number>`, never a URL, and a Source's `rdfs:seeAlso` accepts a holding IRI as its only rism.online link.
+It does not catch a `wdt:P5504` written on a Source, which the Source's shape does not declare: put the ID on the Manifestation.
+
 ## Building links from IDs
 
 The schema stores these IDs only. Turning one into an IRI or a web address is left to the
