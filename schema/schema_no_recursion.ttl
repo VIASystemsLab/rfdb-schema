@@ -271,7 +271,7 @@ rfdbs:HoldingOrganizationShape a sh:NodeShape ;
                 "Nomi alternativi"@it ;
             sh:path skos:altLabel ],
         [ rdfs:comment "A Wikidata link is the entity IRI (wd: prefix), not the address of the wiki page." ;
-            sh:description "Links to the same organization in other databases. For Wikidata, enter http://www.wikidata.org/entity/ followed by the Q number: for https://www.wikidata.org/wiki/Q267566 enter http://www.wikidata.org/entity/Q267566. A VIAF or RISM number goes in its own field." ;
+            sh:description "Links to the same organization in other databases, as full page addresses. For Wikidata, enter http://www.wikidata.org/entity/ followed by the Q number: for https://www.wikidata.org/wiki/Q267566 enter http://www.wikidata.org/entity/Q267566. A VIAF or RISM number goes in its own field." ;
             sh:minCount 0 ;
             sh:name "External identifiers"@en,
                 "Identificativi esterni"@it ;
@@ -279,7 +279,7 @@ rfdbs:HoldingOrganizationShape a sh:NodeShape ;
             sh:path owl:sameAs ],
         [ rdfs:comment "VIAF cluster ID (Wikidata P214), stored as Wikidata stores it: the bare ID text. The VIAF IRI is http://viaf.org/viaf/ followed by the ID, the formatter URI for RDF resource (P1921) Wikidata declares for P214." ;
             sh:datatype xsd:string ;
-            sh:description "The number in the VIAF page address: for https://viaf.org/viaf/100995617 enter 100995617. Digits only, not the link." ;
+            sh:description "The number in the organization's VIAF page address, e.g. the digits after viaf.org/viaf/. Digits only, not the link." ;
             sh:maxCount 1 ;
             sh:minCount 0 ;
             sh:name "VIAF ID"@en,
@@ -288,7 +288,7 @@ rfdbs:HoldingOrganizationShape a sh:NodeShape ;
             sh:pattern "^[1-9]([0-9]{1,8}|[0-9]{18,21})$" ],
         [ rdfs:comment "RISM ID (Wikidata P5504), stored as Wikidata stores it: the record type and number. The RISM page is https://rism.online/ followed by the ID, the formatter URL (P1630) Wikidata declares for P5504." ;
             sh:datatype xsd:string ;
-            sh:description "The part of the RISM Online page address after rism.online/: for https://rism.online/institutions/30002520 enter institutions/30002520." ;
+            sh:description "The part of the RISM Online page address after rism.online/: for https://rism.online/institutions/30002520 enter institutions/30002520. Not the full link." ;
             sh:maxCount 1 ;
             sh:minCount 0 ;
             sh:name "RISM ID"@en,
@@ -325,7 +325,7 @@ rfdbs:LanguageShape a sh:NodeShape ;
 rfdbs:ManifestationShape a sh:NodeShape ;
     rdfs:label "Manifestation"@en,
         "Manifestazione"@it ;
-    sh:description "A Manifestation is the product type that embodies an Expression, this accomunates all phisical copies that are distinct Items."@en ;
+    sh:description "A Manifestation is the product type that embodies an Expression, this accomunates all physical copies that are distinct Items."@en ;
     sh:property [ sh:description "Title of this edition, e.g. the title followed by year and place of printing." ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
@@ -334,7 +334,7 @@ rfdbs:ManifestationShape a sh:NodeShape ;
             sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
             sh:path rdfs:label ],
         [ sh:class lrmoo:F2_Expression ;
-            sh:description "The text this edition prints, such as the libretto. Required." ;
+            sh:description "The text this edition prints, such as the libretto." ;
             sh:maxCount 1 ;
             sh:minCount 1 ;
             sh:name "Expression"@en,
@@ -355,7 +355,7 @@ rfdbs:ManifestationShape a sh:NodeShape ;
             sh:path rdfs:comment ],
         [ rdfs:comment "RISM ID (Wikidata P5504) of the RISM source record describing this manifestation, stored as Wikidata stores it: the record type and number. A RISM source record lists its exemplars beneath it; those correspond to Sources and go in the Source's rdfs:seeAlso. The RISM page is https://rism.online/ followed by the ID, the formatter URL (P1630) Wikidata declares for P5504." ;
             sh:datatype xsd:string ;
-            sh:description "The part of the RISM Online page address after rism.online/, for the source record of this print or manuscript: for https://rism.online/sources/990052516 enter sources/990052516. A single copy listed under that record belongs on the Source, not here." ;
+            sh:description "The part of the RISM Online page address after rism.online/, for the source record of this print or manuscript: for https://rism.online/sources/990052516 enter sources/990052516. Not the full link. A single copy listed under that record goes in External links on the Source, not here." ;
             sh:maxCount 1 ;
             sh:minCount 0 ;
             sh:name "RISM ID"@en,
@@ -386,7 +386,7 @@ rfdbs:PerformanceShape a sh:NodeShape ;
         [ rdfs:comment "LRMoo R80 performed / is performed in." ;
             sh:class lrmoo:F1_Work,
                 mm:MusicEntity ;
-            sh:description "The opera or other work performed." ;
+            sh:description "The opera or other musical work performed." ;
             sh:minCount 1 ;
             sh:name "Work performed"@en,
                 "Opera rappresentata"@it ;
@@ -398,9 +398,9 @@ rfdbs:PerformanceShape a sh:NodeShape ;
                 "Data"@it ;
             sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
             sh:path dcterms:date ],
-        [ rdfs:comment "A core:PhysicalSite linked to its city with cidoc:P89_falls_within." ;
+        [ rdfs:comment "Preferably a core:PhysicalSite linked to its city with cidoc:P89_falls_within; a city when the venue is unknown." ;
             sh:class core:Place ;
-            sh:description "The theatre or other venue, not the city, e.g. Teatro Regio Ducale. The venue's own record says which city it is in." ;
+            sh:description "The theatre or other venue, e.g. Teatro Regio Ducale. If the venue is unknown, choose the city. The venue's own record says which city it is in." ;
             sh:maxCount 1 ;
             sh:name "Place"@en,
                 "Luogo"@it ;
@@ -426,7 +426,7 @@ rfdbs:PerformanceShape a sh:NodeShape ;
                 "Manifestazione usata in questa rappresentazione"@it ;
             sh:nodeKind sh:IRI ;
             sh:path cidoc:P16_used_specific_object ],
-        [ sh:description "Links to this performance in other databases, as the full page address, e.g. https://corago.unibo.it/evento/0000376534 for Corago." ;
+        [ sh:description "Links to the same performance in other databases, as full page addresses, e.g. https://corago.unibo.it/evento/0000376534 for Corago." ;
             sh:minCount 0 ;
             sh:name "External identifiers"@en,
                 "Identificativi esterni"@it ;
@@ -451,7 +451,7 @@ rfdbs:PersonShape a sh:NodeShape ;
                 "Nomi alternativi"@it ;
             sh:path skos:altLabel ],
         [ rdfs:comment "A Wikidata link is the entity IRI (wd: prefix), not the address of the wiki page." ;
-            sh:description "Links to the same person in other databases. For Wikidata, enter http://www.wikidata.org/entity/ followed by the Q number: for https://www.wikidata.org/wiki/Q321084 enter http://www.wikidata.org/entity/Q321084. A VIAF or RISM number goes in its own field." ;
+            sh:description "Links to the same person in other databases, as full page addresses. For Wikidata, enter http://www.wikidata.org/entity/ followed by the Q number: for https://www.wikidata.org/wiki/Q321084 enter http://www.wikidata.org/entity/Q321084. A VIAF or RISM number goes in its own field." ;
             sh:name "External identifiers"@en,
                 "Identificativi esterni"@it ;
             sh:nodeKind sh:IRI ;
@@ -467,7 +467,7 @@ rfdbs:PersonShape a sh:NodeShape ;
             sh:pattern "^[1-9]([0-9]{1,8}|[0-9]{18,21})$" ],
         [ rdfs:comment "RISM ID (Wikidata P5504), stored as Wikidata stores it: the record type and number. The RISM page is https://rism.online/ followed by the ID, the formatter URL (P1630) Wikidata declares for P5504." ;
             sh:datatype xsd:string ;
-            sh:description "The part of the RISM Online page address after rism.online/: for https://rism.online/people/1874 enter people/1874." ;
+            sh:description "The part of the RISM Online page address after rism.online/: for https://rism.online/people/30000135 enter people/30000135. Not the full link." ;
             sh:maxCount 1 ;
             sh:minCount 0 ;
             sh:name "RISM ID"@en,
@@ -493,7 +493,7 @@ rfdbs:PlaceShape a sh:NodeShape ;
                 "Nomi alternativi"@it ;
             sh:path skos:altLabel ],
         [ rdfs:comment "A Wikidata link is the entity IRI (wd: prefix), not the address of the wiki page." ;
-            sh:description "Links to the same place in other databases. For Wikidata, enter http://www.wikidata.org/entity/ followed by the Q number: for https://www.wikidata.org/wiki/Q490 enter http://www.wikidata.org/entity/Q490." ;
+            sh:description "Links to the same place in other databases, as full page addresses. For Wikidata, enter http://www.wikidata.org/entity/ followed by the Q number: for https://www.wikidata.org/wiki/Q490 enter http://www.wikidata.org/entity/Q490." ;
             sh:minCount 0 ;
             sh:name "External identifiers"@en,
                 "Identificativi esterni"@it ;
@@ -587,9 +587,9 @@ rfdbs:SourceShape a sh:NodeShape ;
                 "Data di pubblicazione"@it ;
             sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
             sh:path prism:publicationDate ],
-        [ rdfs:comment "Glottolog languoid IRIs, e.g. http://glottolog.org/resource/languoid/id/russ1263." ;
+        [ rdfs:comment "Glottolog languoid IRIs, e.g. http://glottolog.org/resource/languoid/id/ital1282." ;
             sh:class dcterms:LinguisticSystem ;
-            sh:description "Language(s) of this copy, chosen from the list, e.g. Russian." ;
+            sh:description "Language(s) of this copy, chosen from the list, e.g. Italian." ;
             sh:name "Language"@en,
                 "Lingua"@it ;
             sh:nodeKind sh:IRI ;
@@ -626,7 +626,7 @@ rfdbs:SourceShape a sh:NodeShape ;
             sh:name "Shelfmark"@en,
                 "Collocazione"@it ;
             sh:path dcterms:identifier ],
-        [ sh:description "Fontespizio transcription (title-page text). May be repeated, e.g. one per title page; the language tag is optional." ;
+        [ sh:description "Frontespizio transcription (title-page text). May be repeated, e.g. one per title page; the language tag is optional." ;
             sh:minCount 0 ;
             sh:name "Title-page transcription"@en,
                 "Trascrizione del frontespizio"@it ;
@@ -749,7 +749,7 @@ rfdbs:WorkShape a sh:NodeShape ;
             sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
             sh:path dcterms:date ],
         [ rdfs:comment "A Wikidata link is the entity IRI (wd: prefix), not the address of the wiki page. A VIAF ID goes in wdt:P214." ;
-            sh:description "Links to the same work in other databases, such as Wikidata or Corago. For Wikidata, enter http://www.wikidata.org/entity/ followed by the Q number, not the address of the wiki page. A VIAF number goes in the VIAF ID field, not here." ;
+            sh:description "Links to the same work in other databases, such as Corago, as full page addresses. For Wikidata, enter http://www.wikidata.org/entity/ followed by the Q number: for https://www.wikidata.org/wiki/Q55064333 enter http://www.wikidata.org/entity/Q55064333. A VIAF number goes in the VIAF ID field, not here." ;
             sh:name "External identifiers"@en,
                 "Identificativi esterni"@it ;
             sh:nodeKind sh:IRI ;
